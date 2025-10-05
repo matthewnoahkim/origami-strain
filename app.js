@@ -29,21 +29,30 @@ class OrigamiApp {
         });
         
         // Physics settings handlers
-        const stiffnessSlider = document.getElementById('stiffnessSlider');
-        const stiffnessValue = document.getElementById('stiffnessValue');
-        stiffnessSlider.addEventListener('input', (e) => {
-            const value = parseFloat(e.target.value);
-            stiffnessValue.textContent = value.toFixed(2);
-            this.physicsSimulator.stiffness = value;
-            this.updateFolding(parseInt(document.getElementById('foldSlider').value));
-        });
-        
         const iterationsSlider = document.getElementById('iterationsSlider');
         const iterationsValue = document.getElementById('iterationsValue');
         iterationsSlider.addEventListener('input', (e) => {
             const value = parseInt(e.target.value);
             iterationsValue.textContent = value;
             this.physicsSimulator.iterations = value;
+            this.updateFolding(parseInt(document.getElementById('foldSlider').value));
+        });
+        
+        const stepSizeSlider = document.getElementById('stepSizeSlider');
+        const stepSizeValue = document.getElementById('stepSizeValue');
+        stepSizeSlider.addEventListener('input', (e) => {
+            const value = parseFloat(e.target.value);
+            stepSizeValue.textContent = value.toFixed(2);
+            this.physicsSimulator.stepSize = value;
+            this.updateFolding(parseInt(document.getElementById('foldSlider').value));
+        });
+        
+        const creaseWeightSlider = document.getElementById('creaseWeightSlider');
+        const creaseWeightValue = document.getElementById('creaseWeightValue');
+        creaseWeightSlider.addEventListener('input', (e) => {
+            const value = parseFloat(e.target.value);
+            creaseWeightValue.textContent = value.toFixed(1);
+            this.physicsSimulator.creaseWeight = value;
             this.updateFolding(parseInt(document.getElementById('foldSlider').value));
         });
         
