@@ -32,6 +32,10 @@ class STLExporter {
         const foldParser = new FoldParser();
         const triangularFaces = foldParser.generateTriangularFaces(vertices, faces);
         
+        if (triangularFaces.length === 0) {
+            throw new Error('No valid triangular faces found for STL export');
+        }
+        
         // Calculate buffer size
         const headerSize = 80; // 80-byte header
         const triangleCount = triangularFaces.length;
@@ -58,18 +62,31 @@ class STLExporter {
             // Calculate normal
             const normal = foldParser.calculateFaceNormal(vertices, face);
             
-            // Write normal (12 bytes)
-            view.setFloat32(offset, normal[0], true);
-            view.setFloat32(offset + 4, normal[1], true);
-            view.setFloat32(offset + 8, normal[2], true);
+            // Write normal (12 bytes) - ensure normal is unit vector
+            const normalLength = Math.sqrt(normal[0]*normal[0] + normal[1]*normal[1] + normal[2]*normal[2]);
+            if (normalLength > 0) {
+                view.setFloat32(offset, normal[0] / normalLength, true);
+                view.setFloat32(offset + 4, normal[1] / normalLength, true);
+                view.setFloat32(offset + 8, normal[2] / normalLength, true);
+            } else {
+                view.setFloat32(offset, 0, true);
+                view.setFloat32(offset + 4, 0, true);
+                view.setFloat32(offset + 8, 1, true);
+            }
             offset += 12;
             
-            // Write vertices (36 bytes)
+            // Write vertices (36 bytes) - ensure vertices exist
             for (const vertexIndex of face) {
-                const vertex = vertices[vertexIndex];
-                view.setFloat32(offset, vertex[0], true);
-                view.setFloat32(offset + 4, vertex[1], true);
-                view.setFloat32(offset + 8, vertex[2], true);
+                if (vertexIndex >= 0 && vertexIndex < vertices.length) {
+                    const vertex = vertices[vertexIndex];
+                    view.setFloat32(offset, vertex[0] || 0, true);
+                    view.setFloat32(offset + 4, vertex[1] || 0, true);
+                    view.setFloat32(offset + 8, vertex[2] || 0, true);
+                } else {
+                    view.setFloat32(offset, 0, true);
+                    view.setFloat32(offset + 4, 0, true);
+                    view.setFloat32(offset + 8, 0, true);
+                }
                 offset += 12;
             }
             

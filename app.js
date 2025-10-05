@@ -7,6 +7,7 @@ class OrigamiApp {
     constructor() {
         this.foldParser = new FoldParser();
         this.stlExporter = new STLExporter();
+        this.physicsSimulator = new PhysicsSimulator();
         this.currentFoldData = null;
         this.currentVertices = null;
         
@@ -25,6 +26,25 @@ class OrigamiApp {
             const value = e.target.value;
             sliderValue.textContent = value + '%';
             this.updateFolding(parseInt(value));
+        });
+        
+        // Physics settings handlers
+        const stiffnessSlider = document.getElementById('stiffnessSlider');
+        const stiffnessValue = document.getElementById('stiffnessValue');
+        stiffnessSlider.addEventListener('input', (e) => {
+            const value = parseFloat(e.target.value);
+            stiffnessValue.textContent = value.toFixed(2);
+            this.physicsSimulator.stiffness = value;
+            this.updateFolding(parseInt(document.getElementById('foldSlider').value));
+        });
+        
+        const iterationsSlider = document.getElementById('iterationsSlider');
+        const iterationsValue = document.getElementById('iterationsValue');
+        iterationsSlider.addEventListener('input', (e) => {
+            const value = parseInt(e.target.value);
+            iterationsValue.textContent = value;
+            this.physicsSimulator.iterations = value;
+            this.updateFolding(parseInt(document.getElementById('foldSlider').value));
         });
         
         // Export button handler
@@ -49,7 +69,13 @@ class OrigamiApp {
                 this.currentFoldData = this.foldParser.parse(content);
                 this.currentVertices = [...this.currentFoldData.vertices];
                 
-                this.showStatus('fileStatus', `File loaded successfully! Found ${this.currentFoldData.vertices.length} vertices and ${this.currentFoldData.faces.length} faces.`, 'success');
+                // Initialize physics simulator
+                this.physicsSimulator.initialize(this.currentFoldData);
+                
+                const vertexCount = this.currentFoldData.vertices.length;
+                const faceCount = this.currentFoldData.faces.length;
+                const edgeCount = this.currentFoldData.edges.length;
+                this.showStatus('fileStatus', `File loaded successfully! Found ${vertexCount} vertices, ${edgeCount} edges, and ${faceCount} faces.`, 'success');
                 document.getElementById('exportBtn').disabled = false;
                 
                 // Reset slider to 0%
@@ -76,11 +102,36 @@ class OrigamiApp {
     updateFolding(foldPercent) {
         if (!this.currentFoldData) return;
         
-        // Apply folding transformation
-        this.currentVertices = this.foldParser.applyFolding(
-            this.currentFoldData.vertices, 
-            foldPercent
-        );
+        // Use physics simulation for more realistic folding
+        this.currentVertices = this.physicsSimulator.simulate(foldPercent);
+        
+        // Update preview information
+        this.updatePreview(foldPercent);
+    }
+
+    /**
+     * Update preview information
+     * @param {number} foldPercent - Fold percentage (0-100)
+     */
+    updatePreview(foldPercent) {
+        if (!this.currentVertices) return;
+        
+        // Calculate some basic statistics
+        let minZ = Infinity, maxZ = -Infinity;
+        let avgZ = 0;
+        
+        for (const vertex of this.currentVertices) {
+            minZ = Math.min(minZ, vertex[2]);
+            maxZ = Math.max(maxZ, vertex[2]);
+            avgZ += vertex[2];
+        }
+        avgZ /= this.currentVertices.length;
+        
+        const zRange = maxZ - minZ;
+        const previewText = `Z range: ${zRange.toFixed(3)}, Avg Z: ${avgZ.toFixed(3)}`;
+        
+        document.getElementById('previewText').textContent = previewText;
+        document.getElementById('previewInfo').style.display = 'block';
     }
 
     /**
@@ -104,12 +155,24 @@ class OrigamiApp {
             const foldPercent = document.getElementById('foldSlider').value;
             const filename = `origami_${foldPercent}percent.stl`;
             
+            // Debug information
+            const debugMode = document.getElementById('debugMode').checked;
+            if (debugMode) {
+                console.log('Exporting STL with:');
+                console.log('- Vertices:', this.currentVertices.length);
+                console.log('- Faces:', this.currentFoldData.faces.length);
+                console.log('- Fold percentage:', foldPercent);
+                console.log('- Sample vertices:', this.currentVertices.slice(0, 3));
+                console.log('- Sample faces:', this.currentFoldData.faces.slice(0, 3));
+            }
+            
             // Export STL
             this.stlExporter.export(this.currentVertices, this.currentFoldData.faces, filename);
             
             this.showStatus('exportStatus', `STL file exported successfully as ${filename}`, 'success');
             
         } catch (error) {
+            console.error('STL export error:', error);
             this.showStatus('exportStatus', `Export failed: ${error.message}`, 'error');
         }
     }
