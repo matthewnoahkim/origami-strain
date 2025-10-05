@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Origami STL Exporter</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .section h3 {
+            margin-top: 0;
+            color: #555;
+        }
+        input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px dashed #ccc;
+            border-radius: 5px;
+            background: #f9f9f9;
+        }
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        input[type="range"] {
+            flex: 1;
+        }
+        .slider-value {
+            min-width: 50px;
+            text-align: center;
+            font-weight: bold;
+            color: #007bff;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .status {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            display: none;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background: #e7f3ff;
+            color: #004085;
+            border: 1px solid #b8daff;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Origami STL Exporter</h1>
+        
+        <div class="info">
+            <strong>Instructions:</strong> Upload a FOLD file, adjust the fold percentage, and export as STL. 
+            This tool creates a simplified 3D model without complex folding simulation.
+        </div>
+
+        <div class="section">
+            <h3>1. Import Crease Pattern</h3>
+            <input type="file" id="foldFile" accept=".fold,.json" />
+            <div id="fileStatus" class="status"></div>
+        </div>
+
+        <div class="section">
+            <h3>2. Select Folded State</h3>
+            <div class="slider-container">
+                <span>0% (Flat)</span>
+                <input type="range" id="foldSlider" min="0" max="100" value="0" />
+                <span>100% (Fully Folded)</span>
+                <span class="slider-value" id="foldValue">0%</span>
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>3. Export 3D Model</h3>
+            <button id="exportBtn" disabled>Export as STL</button>
+            <div id="exportStatus" class="status"></div>
+        </div>
+    </div>
+
+    <script src="fold-parser.js"></script>
+    <script src="stl-exporter.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
