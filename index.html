@@ -2,158 +2,426 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Origami STL Exporter</title>
+    <title>cadorigami.com</title>
+
+    <meta name="viewport" content="width=400">
+
+    <link href="dependencies/bootstrap.min.css" rel="stylesheet" type="text/css"/>
+    <link rel="stylesheet" type="text/css" href="dependencies/flat-ui.min.css"/>
+    <link rel="stylesheet" type="text/css" href="dependencies/jquery-ui.min.css"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" type="text/css" href="css/nav.css"/>
+    <link rel="stylesheet" type="text/css" href="css/main.css"/>
+
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 20px;
-            background-color: #f5f5f5;
+        html, body {
+            overflow: hidden;
+            height: 100%;
+            margin: 0;
+            padding: 0;
         }
-        .container {
-            background: white;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-        h1 {
-            color: #333;
-            text-align: center;
-            margin-bottom: 30px;
-        }
-        .section {
-            margin-bottom: 30px;
-            padding: 20px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-        }
-        .section h3 {
-            margin-top: 0;
-            color: #555;
-        }
-        input[type="file"] {
+        
+        #homePage {
+            position: fixed;
+            top: 0;
+            left: 0;
             width: 100%;
-            padding: 10px;
-            border: 2px dashed #ccc;
-            border-radius: 5px;
-            background: #f9f9f9;
-        }
-        .slider-container {
+            height: 100%;
             display: flex;
+            flex-direction: column;
             align-items: center;
-            gap: 15px;
+            justify-content: center;
+            z-index: 10000;
+            transition: opacity 0.45s ease;
         }
-        input[type="range"] {
-            flex: 1;
+        
+        #homePage.hidden {
+            opacity: 0;
+            pointer-events: none;
         }
-        .slider-value {
-            min-width: 50px;
+        
+        .welcome-banner {
             text-align: center;
-            font-weight: bold;
-            color: #007bff;
+            color: #0f172a;
+            margin-bottom: 40px;
+            padding: 0 24px;
         }
-        button {
-            background: #007bff;
+        
+        .home-buttons {
+            display: flex;
+            gap: 16px;
+        }
+        
+        .wip-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.35);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10001;
+        }
+        
+        .wip-overlay.active {
+            display: flex;
+        }
+        
+        .wip-content {
+            padding: 36px 40px;
+            text-align: center;
+            max-width: 440px;
+            animation: scaleIn 0.35s ease;
+        }
+        
+        .wip-content h2 {
+            margin-bottom: 16px;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .wip-content p {
+            font-size: 1rem;
+            margin-bottom: 28px;
+            line-height: 1.5;
+        }
+        
+        .wip-close {
             color: white;
             border: none;
-            padding: 12px 24px;
-            border-radius: 5px;
+            padding: 10px 28px;
             cursor: pointer;
-            font-size: 16px;
-            width: 100%;
+            font-size: 0.95rem;
+            font-weight: 600;
+            font-family: inherit;
+            transition: filter 0.2s ease;
         }
-        button:hover {
-            background: #0056b3;
+        
+        .wip-close:hover {
+            filter: brightness(1.1);
         }
-        button:disabled {
-            background: #ccc;
-            cursor: not-allowed;
+        
+        #creasePercentBottom .ui-slider-handle,
+        #creasePercentBottom .ui-slider-handle:focus,
+        #creasePercentBottom .ui-slider-handle:active {
+            outline: none !important;
+            box-shadow: none !important;
         }
-        .status {
-            margin-top: 15px;
-            padding: 10px;
-            border-radius: 5px;
-            display: none;
+        #creasePercentBottom .ui-slider-handle::before,
+        #creasePercentBottom .ui-slider-handle::after {
+            display: none !important;
         }
-        .status.success {
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
-        }
-        .status.error {
-            background: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
-        }
-        .info {
-            background: #e7f3ff;
-            color: #004085;
-            border: 1px solid #b8daff;
-            padding: 15px;
-            border-radius: 5px;
-            margin-bottom: 20px;
+        
+        @keyframes scaleIn {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
         }
     </style>
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-3S37V84BNX"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-3S37V84BNX');
+    </script>
+
+
+    <script type="text/javascript" src="dependencies/jquery-3.2.1.min.js"></script>
+    <script type="text/javascript" src="dependencies/jquery-ui.min.js"></script>
+    <script type="text/javascript" src="dependencies/flat-ui.min.js"></script>
+    <script type="text/javascript" src="dependencies/three.min.js"></script>
+    <script type="text/javascript" src="dependencies/binary_stl_writer.js"></script>
+    <script type="text/javascript" src="dependencies/TrackballControls.js"></script>
+    <!--<script type="text/javascript" src="dependencies/Projector.js"></script>-->
+    <!--<script type="text/javascript" src="dependencies/SVGRenderer.js"></script>-->
+    <script type="text/javascript" src="dependencies/underscore-min.js"></script>
+    <script type="text/javascript" src="dependencies/FileSaver.min.js"></script>
+    <script type="text/javascript" src="dependencies/SVGLoader.js"></script>
+    <script type="text/javascript" src="dependencies/OBJExporter.js"></script>
+    <script type="text/javascript" src="dependencies/path-data-polyfill.js"></script>
+    <script type="text/javascript" src="dependencies/earcut.js"></script>
+    <script type="text/javascript" src="dependencies/fold.js"></script>
+    <script type="text/javascript" src="dependencies/CCapture.all.min.js"></script>
+    <script type="text/javascript" src="dependencies/numeric-1.2.6.js"></script>
+
+    <!--<script type="text/javascript" src="dependencies/EffectComposer.js"></script>-->
+    <!--<script type="text/javascript" src="dependencies/MaskPass.js"></script>-->
+    <!--<script type="text/javascript" src="dependencies/ShaderPass.js"></script>-->
+    <!--<script type="text/javascript" src="dependencies/CopyShader.js"></script>-->
+    <!--<script type="text/javascript" src="dependencies/SSAOShader.js"></script>-->
+    <!--<script type="text/javascript" src="dependencies/Detector.js"></script>-->
+    <!--<script type="text/javascript" src="dependencies/RenderPass.js"></script>-->
+
+    <script type="text/javascript" src="dependencies/WebVR.js"></script>
+    <script type="text/javascript" src="dependencies/VRController.js"></script>
+    <script type="text/javascript" src="dependencies/datguivr.js"></script><!--made a lot of changes, don't replace with minified-->
+
+    <script type="text/javascript" src="js/gpu-shaders.js"></script>
+    <script type="text/javascript" src="js/installGpuShaders.js"></script>
+    <script type="text/javascript" src="js/dynamic/GLBoilerplate.js"></script>
+    <script type="text/javascript" src="js/dynamic/GPUMath.js"></script>
+    <script type="text/javascript" src="js/controls.js"></script>
+    <script type="text/javascript" src="js/threeView.js"></script>
+    <script type="text/javascript" src="js/globals.js"></script>
+    <script type="text/javascript" src="js/node.js"></script>
+    <script type="text/javascript" src="js/beam.js"></script>
+    <script type="text/javascript" src="js/crease.js"></script>
+    <script type="text/javascript" src="js/model.js"></script>
+    <script type="text/javascript" src="js/3dUI.js"></script>
+    <script type="text/javascript" src="js/staticSolver.js"></script>
+    <script type="text/javascript" src="js/dynamic/dynamicSolver.js"></script>
+    <script type="text/javascript" src="js/rigidSolver.js"></script>
+    <script type="text/javascript" src="js/pattern.js"></script>
+    <script type="text/javascript" src="js/saveSTL.js"></script>
+    <script type="text/javascript" src="js/saveFOLD.js"></script>
+    <script type="text/javascript" src="js/importer.js"></script>
+    <script type="text/javascript" src="js/VRInterface.js"></script>
+    <script type="text/javascript" src="js/videoAnimator.js"></script>
+
+    <script type="text/javascript" src="dependencies/cdt2d.js"></script><!-- constrained delaunay triangulation -->
+    <script type="text/javascript" src="dependencies/svgpath.js"></script>
+    <script type="text/javascript" src="js/curvedFolding.js"></script>
+
+    <script type="text/javascript" src="js/main.js"></script>
 </head>
 <body>
-    <div class="container">
-        <h1>Origami STL Exporter</h1>
-        
-        <div class="info">
-            <strong>Instructions:</strong> Upload a crease pattern (.FOLD file), adjust the fold percentage, and export as STL. 
-        </div>
 
-        <div class="section">
-            <h3>1. Import Crease Pattern</h3>
-            <input type="file" id="foldFile" accept=".fold,.json" />
-            <div id="fileStatus" class="status"></div>
-        </div>
+<!-- Home Page -->
+<div id="homePage">
+    <div class="welcome-banner">
+        <h1>Origami CAD tools for force analysis</h1>
+    </div>
+    <div class="home-buttons">
+        <button class="home-btn" id="foldStlBtn">.fold to .stl</button>
+    </div>
+</div>
 
-        <div class="section">
-            <h3>2. Select Folded State</h3>
-            <div class="slider-container">
-                <span>0% (Flat)</span>
-                <input type="range" id="foldSlider" min="0" max="100" value="0" />
-                <span>100% (Fully Folded)</span>
-                <span class="slider-value" id="foldValue">0%</span>
+<!-- Work in Progress Overlay -->
+<div class="wip-overlay" id="wipOverlay">
+    <div class="wip-content">
+        <h2>Work in Progress</h2>
+        <p>This feature is currently under development. Check back soon!</p>
+        <button class="wip-close" id="wipClose">Close</button>
+    </div>
+</div>
+
+<nav id="globalNav" class="navbar navbar-inverse navbar-embossed" role="navigation">
+    <div class="collapse navbar-collapse" id="navbar-collapse-01">
+        <ul class="nav navbar-nav navbar-left">
+            <li><a class="loadFile" href="#">Import (FOLD)</a></li>
+            <li><a id="exportSTL" href="#">Export (STL)</a></li>
+        </ul>
+        <ul class="nav navbar-nav navbar-right">
+            <li><a id="backToHome" href="#">← Back to Home</a></li>
+        </ul>
+
+    </div><!-- /.navbar-collapse -->
+    <input id="fileSelector" type="file" style="display: none;">
+
+</nav>
+
+<div id="simulationLayout" class="app-main">
+    <aside id="inputParamsMenu" class="panel-side">
+        <h3 class="panel-side__title">Input parameters</h3>
+        <div class="param-row" style="margin-bottom: 16px;">
+            <label class="param-label">Max strain %</label>
+            <div id="strainClip" class="sliderInput" style="width: 100%;">
+                <div class="flat-slider" style="width: 100%;"></div>
+                <input type="text" class="param-value" style="width: 52px; margin-top: 6px; padding: 6px 8px; font-size: 12px;" readonly>
             </div>
-            <div id="previewInfo" style="margin-top: 10px; font-size: 12px; color: #666; display: none;">
-                <div>Preview: <span id="previewText">No data</span></div>
+        </div>
+        <div class="param-row" style="margin-bottom: 16px;">
+            <label class="param-label">Axial stiffness</label>
+            <div id="axialStiffness" class="sliderInput" style="width: 100%;">
+                <div class="flat-slider" style="width: 100%;"></div>
+                <input type="text" class="param-value" style="width: 52px; margin-top: 6px; padding: 6px 8px; font-size: 12px;" readonly>
             </div>
-            <div style="margin-top: 15px; font-size: 12px;">
-                <label>Physics Settings:</label>
-                <div style="margin-top: 5px;">
-                    <label>Iterations: <input type="range" id="iterationsSlider" min="10" max="100" step="5" value="50" style="width: 100px;" /></label>
-                    <span id="iterationsValue">50</span>
+        </div>
+        <div class="param-row" style="margin-bottom: 16px;">
+            <label class="param-label">Face stiffness</label>
+            <div id="faceStiffness" class="sliderInput" style="width: 100%;">
+                <div class="flat-slider" style="width: 100%;"></div>
+                <input type="text" class="param-value" style="width: 52px; margin-top: 6px; padding: 6px 8px; font-size: 12px;" readonly>
+            </div>
+        </div>
+        <div class="param-row" style="margin-bottom: 16px;">
+            <label class="param-label">Fold stiffness</label>
+            <div id="creaseStiffness" class="sliderInput" style="width: 100%;">
+                <div class="flat-slider" style="width: 100%;"></div>
+                <input type="text" class="param-value" style="width: 52px; margin-top: 6px; padding: 6px 8px; font-size: 12px;" readonly>
+            </div>
+        </div>
+        <div class="param-row" style="margin-bottom: 16px;">
+            <label class="param-label">Facet crease stiffness</label>
+            <div id="panelStiffness" class="sliderInput" style="width: 100%;">
+                <div class="flat-slider" style="width: 100%;"></div>
+                <input type="text" class="param-value" style="width: 52px; margin-top: 6px; padding: 6px 8px; font-size: 12px;" readonly>
+            </div>
+        </div>
+    </aside>
+    <div id="simulationCenter" class="viewport-3d">
+        <div id="threeContainer" style="width: 100%; height: 100%;"></div>
+    </div>
+    <aside id="rightTablePanel" class="panel-side panel-side--right" style="width: 288px; min-width: 288px; display: flex; flex-direction: column;">
+        <div class="panel-toolbar">
+            <button type="button" id="collectBtn" class="btn-sleek btn-collect">Collect</button>
+            <div class="toolbar-sliders">
+                <label class="param-label">Damping ratio</label>
+                <div id="percentDampingRight" class="sliderInput" style="width: 100%;">
+                    <div class="flat-slider" style="width: 100%;"></div>
+                    <input type="text" class="param-value" readonly style="width: 40px; margin-top: 4px; padding: 4px 6px; font-size: 11px;">
                 </div>
-                <div style="margin-top: 5px;">
-                    <label>Step Size: <input type="range" id="stepSizeSlider" min="0.01" max="0.5" step="0.01" value="0.1" style="width: 100px;" /></label>
-                    <span id="stepSizeValue">0.1</span>
-                </div>
-                <div style="margin-top: 5px;">
-                    <label>Crease Weight: <input type="range" id="creaseWeightSlider" min="0.5" max="5.0" step="0.1" value="2.0" style="width: 100px;" /></label>
-                    <span id="creaseWeightValue">2.0</span>
+            </div>
+            <div class="toolbar-sliders">
+                <label class="param-label">Fold speed</label>
+                <div id="foldSpeedRight" class="sliderInput" style="width: 100%;">
+                    <div class="flat-slider" style="width: 100%;"></div>
+                    <input type="text" class="param-value" readonly style="width: 40px; margin-top: 4px; padding: 4px 6px; font-size: 11px;">
                 </div>
             </div>
         </div>
+        <table id="rightDataTable" class="table data-table-wrap">
+            <thead>
+                <tr><th>Dihedral angle (°)</th><th>Engineering Strain (%)</th></tr>
+            </thead>
+            <tbody id="rightDataTableBody">
+            </tbody>
+        </table>
+        <div class="panel-actions">
+            <button type="button" id="exportTableBtn" class="btn-sleek btn-export">Export (spreadsheet)</button>
+            <button type="button" id="chartBtn" class="btn-sleek btn-chart">Chart</button>
+        </div>
+    </aside>
+</div>
+<canvas id="gpuMathCanvas"></canvas>
 
-        <div class="section">
-            <h3>3. Export 3D Model</h3>
-            <button id="exportBtn" disabled>Export as STL</button>
-            <div id="exportStatus" class="status"></div>
-            <div style="margin-top: 10px; font-size: 12px; color: #666;">
-                <label>
-                    <input type="checkbox" id="debugMode" /> Debug mode (check console for details)
+<div id="svgViewer"></div>
+
+<div class="modal fade" id="exportSTLModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-med">
+        <div class="modal-content">
+            <div class="modal-body">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                  <span aria-hidden="true">&times;</span>
+                </button>
+                <b>EXPORT STL</b><br/><br/>
+                Filename: &nbsp;&nbsp;<input id="stlFilename" value="" placeholder="" class="bigInput text form-control" type="text"> .stl<br/><br/>
+                Scale: &nbsp;&nbsp;<input value="" placeholder="" class="float exportScale form-control" type="text"><br/><br/>
+                Dimensions: &nbsp;&nbsp;<b><span class="exportDimensions"></span></b><br/>
+                <span class="smallTxt">( the STL file format is unitless, but typically assumed to be either in inches or mm )</span><br/>
+                <label class="bigLabel checkbox" for="doublesidedSTL">
+                    <input id="doublesidedSTL" data-toggle="checkbox" class="custom-checkbox layersSelector" type="checkbox"><span class="icons"><span class="icon-unchecked"></span><span class="icon-checked"></span></span>
+                    Double Sided
                 </label>
             </div>
-        </div>
-    </div>
+            <div class="modal-footer">
+                <button id="doSTLsave" type="button" class="actionButton btn btn-success" data-dismiss="modal">Save</button>
+            </div>
+        </div><!-- /.modal-content -->
+    </div><!-- /.modal-dialog -->
+</div><!-- /.modal -->
+<div class="modal fade" id="importFoldModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-med">
+        <div class="modal-content">
+            <div class="modal-body">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                  <span aria-hidden="true">&times;</span>
+                </button>
+                <b>IMPORT FOLD</b><br/><br/>
+                <label class="bigLabel checkbox" for="foldUseAngles">
+                    <input id="foldUseAngles" data-toggle="checkbox" class="custom-checkbox layersSelector" type="checkbox"><span class="icons"><span class="icon-unchecked"></span><span class="icon-checked"></span></span>
+                    Use current angles as target fold angles
+                </label>
+            </div>
+            <div class="modal-footer">
+                <button data-dismiss="modal" type="button" class="btn btn-success">OK</button>
+            </div>
+        </div><!-- /.modal-content -->
+    </div><!-- /.modal-dialog -->
+</div><!-- /.modal -->
 
-    <script src="fold-parser.js"></script>
-    <script src="physics-simulator.js"></script>
-    <script src="stl-exporter.js"></script>
-    <script src="app.js"></script>
+<div id="bottomControls" class="dock-fold">
+    <div class="dock-fold__inner">
+        <div class="sliderInput" id="creasePercentBottom" style="flex: 1; min-width: 140px;">
+            <div class="flat-slider ui-slider ui-corner-all ui-slider-horizontal ui-widget ui-widget-content" style="width: 100%;"></div>
+        </div>
+        <div id="foldPercentageDisplay" class="fold-readout">
+            <div id="currentFoldValue">67%</div>
+        </div>
+        <button type="button" id="foldPlayBtn" class="btn-play">Play</button>
+    </div>
+</div>
+
+<script>
+// Update Fold Percentage display when slider changes
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(function() {
+        var slider = document.querySelector('#creasePercentBottom .flat-slider');
+        var currentValue = document.getElementById('currentFoldValue');
+        
+        if (slider && currentValue) {
+            $(slider).on('slidechange', function(event, ui) {
+                var value = ui.value || 0;
+                currentValue.textContent = value + '%';
+            });
+            
+            $(slider).on('slide', function(event, ui) {
+                var value = ui.value || 0;
+                currentValue.textContent = value + '%';
+            });
+        }
+    }, 1000);
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    var homePage = document.getElementById('homePage');
+    var foldStlBtn = document.getElementById('foldStlBtn');
+    var wipOverlay = document.getElementById('wipOverlay');
+    var wipClose = document.getElementById('wipClose');
+    var backToHomeBtn = document.getElementById('backToHome');
+    
+    foldStlBtn.addEventListener('click', function() {
+        homePage.classList.add('hidden');
+        setTimeout(function() {
+            homePage.style.display = 'none';
+            if (typeof globals !== 'undefined' && globals.importer) {
+                globals.importer.importDemoFile('miura-4x4.fold');
+            }
+        }, 500);
+    });
+    
+    backToHomeBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        homePage.style.display = 'flex';
+        setTimeout(function() {
+            homePage.classList.remove('hidden');
+        }, 10);
+    });
+    
+    wipClose.addEventListener('click', function() {
+        wipOverlay.classList.remove('active');
+    });
+    
+    wipOverlay.addEventListener('click', function(e) {
+        if (e.target === wipOverlay) {
+            wipOverlay.classList.remove('active');
+        }
+    });
+});
+</script>
+
 </body>
 </html>
