@@ -78,6 +78,13 @@ function initThreeView(globals) {
 	    controls.maxDistance = 30;
         // controls.addEventListener("change", render);
 
+        if (typeof ResizeObserver !== 'undefined' && container[0]) {
+            var resizeObserver = new ResizeObserver(function () {
+                onWindowResize();
+            });
+            resizeObserver.observe(container[0]);
+        }
+
         _render();//render before model loads
 
     }

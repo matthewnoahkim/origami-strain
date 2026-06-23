@@ -2,16 +2,13 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>cadorigami.com</title>
+    <title>Origami Strain Solver</title>
 
     <meta name="viewport" content="width=400">
 
     <link href="dependencies/bootstrap.min.css" rel="stylesheet" type="text/css"/>
     <link rel="stylesheet" type="text/css" href="dependencies/flat-ui.min.css"/>
     <link rel="stylesheet" type="text/css" href="dependencies/jquery-ui.min.css"/>
-    <link rel="preconnect" href="https://fonts.googleapis.com"/>
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
     <link rel="stylesheet" type="text/css" href="css/nav.css"/>
     <link rel="stylesheet" type="text/css" href="css/main.css"/>
 
@@ -44,8 +41,8 @@
         
         .welcome-banner {
             text-align: center;
-            color: #0f172a;
-            margin-bottom: 40px;
+            color: #000;
+            margin-bottom: 24px;
             padding: 0 24px;
         }
         
@@ -60,8 +57,7 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(15, 23, 42, 0.35);
-            backdrop-filter: blur(4px);
+            background: rgba(0, 0, 0, 0.35);
             display: none;
             align-items: center;
             justify-content: center;
@@ -80,30 +76,29 @@
         }
         
         .wip-content h2 {
-            margin-bottom: 16px;
-            font-size: 1.5rem;
-            font-weight: 600;
+            margin-bottom: 12px;
+            font-size: 1.25rem;
+            font-weight: bold;
         }
         
         .wip-content p {
-            font-size: 1rem;
-            margin-bottom: 28px;
-            line-height: 1.5;
+            font-size: 12px;
+            margin-bottom: 16px;
+            line-height: 1.4;
         }
         
         .wip-close {
-            color: white;
-            border: none;
-            padding: 10px 28px;
+            color: #000;
+            border: 2px outset #fff;
+            background: #ece9d8;
+            padding: 4px 16px;
             cursor: pointer;
-            font-size: 0.95rem;
-            font-weight: 600;
-            font-family: inherit;
-            transition: filter 0.2s ease;
+            font-size: 12px;
+            font-family: Tahoma, Arial, sans-serif;
         }
         
         .wip-close:hover {
-            filter: brightness(1.1);
+            background: #f5f4ea;
         }
         
         #creasePercentBottom .ui-slider-handle,
@@ -202,10 +197,10 @@
 <!-- Home Page -->
 <div id="homePage">
     <div class="welcome-banner">
-        <h1>Origami CAD tools for force analysis</h1>
+        <h1>Origami Strain Solver</h1>
     </div>
     <div class="home-buttons">
-        <button class="home-btn" id="foldStlBtn">.fold to .stl</button>
+        <button class="home-btn" id="foldStlBtn">Open</button>
     </div>
 </div>
 
@@ -236,62 +231,68 @@
 <div id="simulationLayout" class="app-main">
     <aside id="inputParamsMenu" class="panel-side">
         <h3 class="panel-side__title">Input parameters</h3>
-        <div class="param-row" style="margin-bottom: 16px;">
+        <div class="param-row">
             <label class="param-label">Max strain %</label>
-            <div id="strainClip" class="sliderInput" style="width: 100%;">
-                <div class="flat-slider" style="width: 100%;"></div>
-                <input type="text" class="param-value" style="width: 52px; margin-top: 6px; padding: 6px 8px; font-size: 12px;" readonly>
+            <div id="strainClip" class="sliderInput">
+                <div class="flat-slider"></div>
+                <input type="text" class="param-value" readonly>
             </div>
         </div>
-        <div class="param-row" style="margin-bottom: 16px;">
+        <div class="param-row">
             <label class="param-label">Axial stiffness</label>
-            <div id="axialStiffness" class="sliderInput" style="width: 100%;">
-                <div class="flat-slider" style="width: 100%;"></div>
-                <input type="text" class="param-value" style="width: 52px; margin-top: 6px; padding: 6px 8px; font-size: 12px;" readonly>
+            <div id="axialStiffness" class="sliderInput">
+                <div class="flat-slider"></div>
+                <input type="text" class="param-value" readonly>
             </div>
         </div>
-        <div class="param-row" style="margin-bottom: 16px;">
+        <div class="param-row">
             <label class="param-label">Face stiffness</label>
-            <div id="faceStiffness" class="sliderInput" style="width: 100%;">
-                <div class="flat-slider" style="width: 100%;"></div>
-                <input type="text" class="param-value" style="width: 52px; margin-top: 6px; padding: 6px 8px; font-size: 12px;" readonly>
+            <div id="faceStiffness" class="sliderInput">
+                <div class="flat-slider"></div>
+                <input type="text" class="param-value" readonly>
             </div>
         </div>
-        <div class="param-row" style="margin-bottom: 16px;">
+        <div class="param-row">
             <label class="param-label">Fold stiffness</label>
-            <div id="creaseStiffness" class="sliderInput" style="width: 100%;">
-                <div class="flat-slider" style="width: 100%;"></div>
-                <input type="text" class="param-value" style="width: 52px; margin-top: 6px; padding: 6px 8px; font-size: 12px;" readonly>
+            <div id="creaseStiffness" class="sliderInput">
+                <div class="flat-slider"></div>
+                <input type="text" class="param-value" readonly>
             </div>
         </div>
-        <div class="param-row" style="margin-bottom: 16px;">
+        <div class="param-row">
             <label class="param-label">Facet crease stiffness</label>
-            <div id="panelStiffness" class="sliderInput" style="width: 100%;">
-                <div class="flat-slider" style="width: 100%;"></div>
-                <input type="text" class="param-value" style="width: 52px; margin-top: 6px; padding: 6px 8px; font-size: 12px;" readonly>
+            <div id="panelStiffness" class="sliderInput">
+                <div class="flat-slider"></div>
+                <input type="text" class="param-value" readonly>
             </div>
         </div>
     </aside>
     <div id="simulationCenter" class="viewport-3d">
-        <div id="threeContainer" style="width: 100%; height: 100%;"></div>
+        <div id="threeContainer"></div>
     </div>
     <aside id="rightTablePanel" class="panel-side panel-side--right" style="width: 288px; min-width: 288px; display: flex; flex-direction: column;">
         <div class="panel-toolbar">
-            <button type="button" id="collectBtn" class="btn-sleek btn-collect">Collect</button>
             <div class="toolbar-sliders">
                 <label class="param-label">Damping ratio</label>
-                <div id="percentDampingRight" class="sliderInput" style="width: 100%;">
-                    <div class="flat-slider" style="width: 100%;"></div>
-                    <input type="text" class="param-value" readonly style="width: 40px; margin-top: 4px; padding: 4px 6px; font-size: 11px;">
+                <div id="percentDampingRight" class="sliderInput">
+                    <div class="flat-slider"></div>
+                    <input type="text" class="param-value" readonly>
                 </div>
             </div>
             <div class="toolbar-sliders">
                 <label class="param-label">Fold speed</label>
-                <div id="foldSpeedRight" class="sliderInput" style="width: 100%;">
-                    <div class="flat-slider" style="width: 100%;"></div>
-                    <input type="text" class="param-value" readonly style="width: 40px; margin-top: 4px; padding: 4px 6px; font-size: 11px;">
+                <div id="foldSpeedRight" class="sliderInput">
+                    <div class="flat-slider"></div>
+                    <input type="text" class="param-value" readonly>
                 </div>
             </div>
+        </div>
+        <div class="panel-collect-row">
+            <button type="button" id="collectBtn" class="btn-classic btn-collect">Collect</button>
+        </div>
+        <div class="panel-actions">
+            <button type="button" id="exportTableBtn" class="btn-classic btn-export">Export (spreadsheet)</button>
+            <button type="button" id="chartBtn" class="btn-classic btn-chart">Chart</button>
         </div>
         <table id="rightDataTable" class="table data-table-wrap">
             <thead>
@@ -300,10 +301,6 @@
             <tbody id="rightDataTableBody">
             </tbody>
         </table>
-        <div class="panel-actions">
-            <button type="button" id="exportTableBtn" class="btn-sleek btn-export">Export (spreadsheet)</button>
-            <button type="button" id="chartBtn" class="btn-sleek btn-chart">Chart</button>
-        </div>
     </aside>
 </div>
 <canvas id="gpuMathCanvas"></canvas>
@@ -399,6 +396,9 @@ document.addEventListener('DOMContentLoaded', function() {
             homePage.style.display = 'none';
             if (typeof globals !== 'undefined' && globals.importer) {
                 globals.importer.importDemoFile('miura-4x4.fold');
+            }
+            if (typeof globals !== 'undefined' && globals.threeView) {
+                globals.threeView.onWindowResize();
             }
         }, 500);
     });

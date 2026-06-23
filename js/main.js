@@ -27,6 +27,9 @@ $(function() {
 
     globals = initGlobals();
     globals.threeView = initThreeView(globals);
+    requestAnimationFrame(function () {
+        globals.threeView.onWindowResize();
+    });
     globals.controls = initControls(globals);
     globals.UI3D = init3DUI(globals);
     globals.importer = initImporter(globals);

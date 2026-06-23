@@ -115,9 +115,11 @@ function initGPUMath(){
     };
 
     GPUMath.prototype.setSize = function(width, height){
+        if (canvas.width !== width || canvas.height !== height) {
+            canvas.width = width;
+            canvas.height = height;
+        }
         gl.viewport(0, 0, width, height);
-        canvas.clientWidth = width;
-        canvas.clientHeight = height;
     };
 
     GPUMath.prototype.setProgram = function(programName){
