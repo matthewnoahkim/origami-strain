@@ -11,11 +11,13 @@
     --text-muted: #333333;
     --accent: #316ac5;
     --font: Tahoma, "Segoe UI", Arial, sans-serif;
+    --font-size-base: 14px;
+    --font-size-sm: 13px;
 }
 
 html, body {
     font-family: var(--font);
-    font-size: 12px;
+    font-size: var(--font-size-base);
     overflow: hidden;
     height: 100%;
     margin: 0;
@@ -32,7 +34,7 @@ html, body {
 
 .welcome-banner h1 {
     font-weight: bold !important;
-    font-size: 1.5rem !important;
+    font-size: 2.5rem !important;
     color: var(--text) !important;
     font-family: Georgia, "Times New Roman", serif !important;
 }
@@ -43,8 +45,8 @@ html, body {
     background: #ece9d8 !important;
     color: var(--text) !important;
     font-weight: normal !important;
-    font-size: 12px !important;
-    padding: 4px 16px !important;
+    font-size: 18px !important;
+    padding: 8px 28px !important;
     cursor: pointer;
 }
 
@@ -69,7 +71,7 @@ html, body {
 #globalNav .navbar-nav > li > a {
     color: var(--text) !important;
     font-weight: normal;
-    font-size: 12px;
+    font-size: var(--font-size-base);
     padding: 6px 12px !important;
 }
 
@@ -107,7 +109,7 @@ html, body {
     margin: 0 0 10px 0;
     padding-bottom: 4px;
     color: var(--text);
-    font-size: 12px;
+    font-size: var(--font-size-base);
     font-weight: bold;
     border-bottom: 1px solid var(--border-light);
 }
@@ -119,7 +121,7 @@ html, body {
 .param-label {
     display: block;
     color: var(--text);
-    font-size: 12px;
+    font-size: var(--font-size-base);
     font-weight: normal;
     margin-bottom: 3px;
 }
@@ -147,7 +149,7 @@ html, body {
     border-radius: 0 !important;
     color: var(--text) !important;
     padding: 2px 4px !important;
-    font-size: 12px !important;
+    font-size: var(--font-size-base) !important;
     text-align: right;
     margin: 0 !important;
 }
@@ -203,7 +205,7 @@ html, body {
     border-radius: 0;
     font-family: var(--font);
     font-weight: normal;
-    font-size: 12px;
+    font-size: var(--font-size-base);
     cursor: pointer;
     padding: 3px 10px;
     background: #ece9d8;
@@ -248,7 +250,7 @@ html, body {
 .data-table-wrap {
     width: 100%;
     color: var(--text);
-    font-size: 12px;
+    font-size: var(--font-size-base);
     flex: 1;
     border-collapse: collapse;
     border: 1px inset var(--border-light);
@@ -262,7 +264,7 @@ html, body {
 .data-table-wrap th {
     text-align: left;
     padding: 4px 6px;
-    font-size: 11px;
+    font-size: var(--font-size-sm);
     font-weight: bold;
     color: var(--text);
     border: 1px solid var(--border-light);
@@ -274,7 +276,7 @@ html, body {
 
 .data-table-wrap tbody td {
     padding: 3px 6px;
-    font-size: 12px;
+    font-size: var(--font-size-base);
     border: 1px solid var(--border-light);
     color: var(--text);
     font-variant-numeric: tabular-nums;
@@ -315,7 +317,7 @@ html, body {
 
 .fold-readout #currentFoldValue {
     font-weight: normal !important;
-    font-size: 12px !important;
+    font-size: var(--font-size-base) !important;
 }
 
 .btn-play {
@@ -324,7 +326,7 @@ html, body {
     color: var(--text) !important;
     border: 2px outset #fff !important;
     border-radius: 0 !important;
-    font-size: 12px !important;
+    font-size: var(--font-size-base) !important;
     font-weight: normal !important;
     font-family: var(--font) !important;
     cursor: pointer;
