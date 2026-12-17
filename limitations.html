@@ -48,15 +48,16 @@
         </aside>
         <article class="md-content">
 <h1>Limitations</h1>
+    <p class="lead">The strain map measures changes in the lengths of simulated bars. My original interest was the stiffness of folded paper, which describes how much force is required to produce a given displacement. The strain recording alone provides no force measurement, so I cannot use it to rank the physical stiffness of two sheets.</p>
 
     <h2 id="accuracy-versus-speed">Accuracy versus speed</h2>
-    <p>The time-step limit (see <a href="solver.html">Solver</a>, equations 5 and 6) ties accuracy to speed: stiffer constraints give more accurate geometry but force a smaller time step. Implicit methods avoid this by taking large steps with stiff constraints, at a much higher cost per step. In this simulator the stiffness can be raised once the model is near its final shape, so early steps are not wasted.</p>
+    <p>Increasing axial stiffness reduces changes in bar length, but it also reduces the stable time step described in equations (5) and (6) on the <a href="solver.html#time-step">Solver</a> page. The solver then needs more updates to simulate the same interval. Because strain is calculated directly from bar length, changing axial stiffness also changes the quantity I am recording.</p>
 
     <h2 id="sensitivity-to-meshing">Sensitivity to meshing</h2>
-    <p>Like other bar-and-hinge models, results depend on how the pattern is triangulated. A polygonal face can usually be split into triangles in more than one way, and each choice bends differently. When a particular bending mode is wanted, for example along the rule lines of a curved-crease pattern, facet creases can be defined by hand before importing.</p>
+    <p>A quadrilateral panel can be divided along either diagonal. Both choices preserve the outline of the original panel, but each introduces a different axis about which the model can bend. For a curved crease, specifying facet edges along the intended ruling lines gives the designer more control over that bending.</p>
 
     <h2 id="thin-triangles">Thin triangles</h2>
-    <p>High-aspect-ratio triangles can deform so much that their normal flips direction, which destabilizes the simulation. This is not unique to the method, but the compliant constraints can make it worse. Careful facet creases, or higher axial and face stiffness relative to fold stiffness, reduce the problem.</p>
+    <p>When a long, narrow triangle flattens, its third vertex can cross the line through the other two vertices. The face normal then reverses direction, which can destabilize the calculation of adjacent fold angles.</p>
     <figure class="fig fig-narrow">
 <svg viewBox="0 0 640 200" role="img" aria-label="Thin triangle flipping its normal"><defs>
   <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2114"/></marker>
@@ -73,23 +74,23 @@
 </svg>
 <figcaption>A high-aspect-ratio triangle can be squashed so far that its normal, the cross product of two edges, points the other way.</figcaption>
 </figure>
+    <p>Changing the facet layout can eliminate some narrow triangles. Increasing axial and face stiffness relative to fold stiffness can also reduce distortion, at the cost of smaller time steps.</p>
 
     <h2 id="target-fold-angles">Target fold angles</h2>
-    <p>Every crease needs a target fold angle as input. Wrong targets distort the final shape, though this can usually be spotted as a high-strain region in the <a href="strain.html">strain map</a>.</p>
+    <p>The simulator requires a target angle for each driven crease. If one target conflicts with the surrounding folds, the solver can accommodate part of the mismatch by stretching nearby bars. A high-strain region in the <a href="strain.html">strain map</a> is therefore a reason to check the assigned angles before attributing the deformation to the crease geometry.</p>
 
     <h2 id="simplified-physics">Simplified physics</h2>
-    <ul>
-        <li>Every node has unit mass, so dynamics are plausible rather than physically accurate.</li>
-        <li>Damping acts between neighboring nodes rather than on each constraint.</li>
-        <li>Stiffness values are relative and not calibrated to a real material.</li>
-        <li>There is no collision detection, so parts of the model can pass through each other.</li>
-    </ul>
+    <p>The model assigns equal mass to every node, even when the surrounding triangles represent different areas of paper. It also applies damping between neighboring nodes. These assumptions influence the motion recorded during a continuous fold.</p>
+    <p>The stiffness parameters have not been calibrated against a physical sheet. The simulator also permits panels to pass through one another, so a configuration that appears on screen may be inaccessible when folded by hand.</p>
 
     <h2 id="future-directions">Future directions</h2>
-    <p>Promising next steps include applying GPU parallelization to implicit bar-and-hinge formulations, so stiffer structures can be modeled efficiently, and possibly running full finite-element analysis in real time. Other directions include collision detection, adaptive time stepping, more robust triangulation and a built-in design interface.</p>
+    <p>I would first test how sensitive the strain curves are to triangulation and folding speed. For each crease pattern, I would repeat the simulation with alternative facet layouts, then reduce the folding speed while holding the mesh fixed. This would help separate changes associated with the crease pattern from changes introduced by the simulation settings.</p>
+    <p>To relate those results to stiffness, I would fold physical samples from the same paper, support them at the same locations and measure the force required to impose a series of displacements. I could then compare the force&ndash;displacement curves with the strain distributions predicted for each pattern.</p>
+    <p>Other improvements to the simulator include collision detection, adaptive time stepping and more reliable triangulation. A GPU implementation of an implicit solver could also be evaluated for patterns that require stiff constraints.</p>
 
     <h2 id="takeaways">Takeaways</h2>
-    <p>Through this project, I learned that discretizing a geometry introduces assumptions about its mechanical behavior. For example, the choice of diagonal when triangulating a quadrilateral influences how the face bends under deformation. This highlighted the importance of distinguishing between strain concentrations resulting from the crease pattern and those introduced by the mesh itself. I also gained an appreciation for the trade-off between computational efficiency and the physical accuracy of a model.</p>
+    <p>The modeling decision that most affected how I interpret a strain map was where to draw the diagonal of a four-sided panel. On the crease pattern, the panel is a single piece of paper. In the simulation, the diagonal gives it an additional hinge with its own stiffness. That hinge can influence where strain appears even though I never made a crease there by hand.</p>
+    <p>For my Miura-ori comparison, I would now look for regions where the change in strain persists when I switch the diagonal. A concentration that moves with the mesh would give me less confidence that reversing the paper fold caused it.</p>
 
     <h2 id="references">References</h2>
     <ul class="refs">

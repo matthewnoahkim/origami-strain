@@ -44,15 +44,12 @@
         </aside>
         <article class="md-content">
 <h1>Overview</h1>
-    <p class="lead">A fast, interactive origami simulator: the crease pattern folds on screen in real time, and any change to the pattern, stiffness or fold angle shows up immediately.</p>
+    <p class="lead">I adapted the open-source Origami Simulator developed by Amanda Ghassaei, Erik Demaine and Neil Gershenfeld to record how strain changes as a crease pattern folds. The simulator displays the distribution of strain across the sheet. I added a panel that records average strain at one-degree intervals so I could compare different patterns over the same range of fold angles.</p>
 
     <h2 id="motivation">Motivation</h2>
-    <p>Simulating origami lets a designer see how a change to the crease pattern affects the folded result. Fast, simulation-based feedback also makes new design workflows possible:</p>
-    <ul>
-        <li><b>Direct editing</b>: adjusting a folded form, or enforcing geometric constraints such as global developability, while watching the result.</li>
-        <li><b>Inverse design</b>: generating valid crease patterns from high-level goals. Instead of a purely algorithmic approach (as in Lang&rsquo;s TreeMaker or Demaine &amp; Tachi&rsquo;s Origamizer), the designer works with an interactive tool tightly coupled to simulation (as in Tachi&rsquo;s Freeform Origami).</li>
-    </ul>
-    <p>The goal is a simulation environment fast enough to serve as the backbone for such computational design tools.</p>
+    <p>In my Advanced Scientific Investigations class, I studied how changing a small region of a Miura-ori pattern affected the stiffness of the folded sheet. One of the changes I tried was reversing a fold. I could see how the reversal changed the shape of the surrounding panels, but I also wanted to know how far its effects extended across the sheet.</p>
+    <p>The original simulator let me inspect the strain distribution at any point in the fold. Comparing two patterns was more difficult. A region that appeared highly strained early in the simulation could relax as the sheet folded into three dimensions. If I compared only the final shapes, I would miss that part of the response.</p>
+    <p>I wanted to compare the two sheets at the same stage of folding. Recording strain as a function of fold angle gave me a way to identify when the patterns began to differ. I could then return to the strain maps at those angles to see where the deformation occurred.</p>
     <figure class="fig ">
 <svg viewBox="-4 0 966 146" role="img" aria-label="Simulation pipeline"><defs>
   <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2114"/></marker>
@@ -72,7 +69,7 @@
 </figure>
 
     <h2 id="approaches-to-simulating-origami">Approaches to simulating origami</h2>
-    <p>Numerical origami simulators typically discretize the crease pattern into a rigid linkage or a finite-element mesh, then repeatedly solve a linear system for small displacements. Iterating these small steps produces the large, non-linear motion from flat (or folded) to the final state.</p>
+    <p>A rigid origami model treats each panel as a rigid surface that rotates about its creases. In a paper model, the panels can also bend between creases. The choice of simulation method affects which of these motions the model can represent.</p>
     <table>
         <thead><tr><th>Approach</th><th>Models</th><th>Focus</th></tr></thead>
         <tbody>
@@ -81,24 +78,16 @@
             <tr><td>Bar-and-hinge (Tachi 2010; Liu &amp; Paulino 2016)</td><td>Edges as bars, creases as rotational springs</td><td>Efficient approximation of mechanics, including out-of-plane bending (Tachi 2013; Schenk &amp; Guest 2011) and in-plane shearing (Filipov et al. 2017)</td></tr>
         </tbody>
     </table>
-    <p>The aim here is not to model new physical behavior but to compute the folded state quickly enough for direct interaction. The method takes the existing implicit bar-and-hinge formulation, recasts it in a dynamic, explicit form, and solves it in a highly parallel way on the GPU. Its constraints are compliant, so the user can trade computation speed against accuracy.</p>
-    <ul>
-        <li><a href="model.html">Model</a>: meshing and the constraints (following Schenk &amp; Guest and Tachi).</li>
-        <li><a href="solver.html">Solver</a>: the explicit integration that is new in this work, and its GPU parallelization.</li>
-    </ul>
+    <p>Origami Simulator represents the sheet as a network of bars and hinges. Each bar resists changes in length, and each hinge resists rotation away from its assigned angle. The model allows small deviations from these constraints. The resulting changes in bar length provide the strain measurements used here.</p>
+    <p>The <a href="model.html"><b>Model</b></a> page describes how the crease pattern becomes a mesh. <a href="solver.html"><b>Solver</b></a> explains how the simulation updates that mesh, and <a href="strain.html"><b>Strain</b></a> describes how I use those updates to compare designs.</p>
 
     <h2 id="implementation">Implementation</h2>
-    <p>The solver is implemented as an open-source WebGL app that runs in any modern browser.</p>
-    <ul>
-        <li><b>FOLD format</b> (Demaine, Ku &amp; Lang 2016) is used for input, output and the internal data structure, to work with other origami software.</li>
-        <li><b>SVG</b> input and output are also supported. Line color encodes crease type (mountain red, valley blue, border black, cut green, user-defined facet crease orange), and line opacity encodes the final fold angle.</li>
-        <li><b>Few assumptions about topology</b>, so the solver handles origami, kirigami (with cuts), discretized curved creases, under-constrained patterns with undriven hinges, patterns with holes, and 3D structures that have no flat state.</li>
-        <li><b>Live controls</b> for stiffness, damping and the number of simulation steps per rendered frame.</li>
-    </ul>
-    <p>This site&rsquo;s simulator is adapted from that app and adds a panel for <a href="strain.html#collecting-strain-data">recording strain</a> across a full fold.</p>
+    <p>The simulator runs in a browser using WebGL. It uses the FOLD format to store vertex positions, edge connections and crease assignments. It can also read and write SVG files. In an SVG pattern, red and blue lines indicate mountain and valley folds, black lines mark the boundary, green lines indicate cuts and orange lines specify how a panel is subdivided. Line opacity sets the target fold angle.</p>
+    <p>The same representation accommodates holes, cuts, hinges without prescribed angles and curved creases approximated by short segments. It can also represent structures that have no flat configuration.</p>
+    <p>The controls adjust stiffness, damping and the number of simulation steps between displayed frames. The <a href="strain.html#collecting-strain-data">recording panel</a> adds a chart and a CSV export for comparing folding runs.</p>
 
     <h2 id="examples">Examples</h2>
-    <p>The solver has been demonstrated on six patterns, each shown at 0%, 20%, 40%, 60%, 80% and 100% of its target fold angle, all with the default settings (<i>EA</i> = 20, <i>k</i><sub>fold</sub> = 0.7, <i>k</i><sub>facet</sub> = 0.7, <i>k</i><sub>face</sub> = 0.2):</p>
+    <p>The six examples below illustrate how the original simulator handles different crease patterns under the same stiffness settings (<i>EA</i> = 20, <i>k</i><sub>fold</sub> = 0.7, <i>k</i><sub>facet</sub> = 0.7, <i>k</i><sub>face</sub> = 0.2). Each sequence shows the model at 20% increments of the prescribed fold angle. These percentages describe the input to the simulation. Individual creases may deviate from their targets.</p>
     <ul>
         <li>Miura-ori tessellation</li>
         <li>Mooser&rsquo;s Train, a rigidly foldable design by William Gardner</li>
