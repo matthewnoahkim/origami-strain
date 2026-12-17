@@ -5,6 +5,8 @@
    Palette: dark moss green. */
 
 @import url("https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,500,700,700i&display=fallback");
+/* Space Grotesk (SIL OFL 1.1): the header title typeface used on dealii.org */
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap");
 
 :root {
     --moss: #4a5d23;          /* dark moss green: links, buttons, accents */
@@ -75,6 +77,7 @@ a:hover {
 .md-header__title {
     flex: 0 0 auto;
     color: #fff;
+    font-family: "Space Grotesk", var(--font), sans-serif;
     font-size: 0.9rem;
     font-weight: 700;
     letter-spacing: -0.01em;
@@ -115,16 +118,30 @@ a:hover {
     background: #fff;
     color: var(--moss-dark);
     border: 0.1rem solid #fff;
-    border-radius: 0.1rem;
+    border-radius: 0;
     font-size: 0.75rem;
     font-weight: 700;
     transition: background 0.15s, color 0.15s;
 }
 
+/* Same on every page: Bootstrap / Flat UI (simulator page only) restyle
+   a:hover / a:focus / a:visited, so every state is pinned here. */
+.md-header__sim,
+.md-header__sim:link,
+.md-header__sim:visited,
+.md-header__sim:focus {
+    background: #fff;
+    color: var(--moss-dark);
+    text-decoration: none;
+    outline: none;
+    line-height: 1.6;
+}
+
 .md-header__sim:hover,
-.md-header__sim[aria-current="page"] {
+.md-header__sim:focus-visible {
     background: transparent;
     color: #fff;
+    text-decoration: none;
 }
 
 /* ---------- Main ---------- */
@@ -469,4 +486,12 @@ a.card .caption {
     .md-content h1.landing {
         font-size: 2.6em;
     }
+}
+
+/* All buttons are sharp rectangles (overrides Bootstrap / Flat UI rounding) */
+button,
+.btn,
+input[type="button"],
+input[type="submit"] {
+    border-radius: 0 !important;
 }
