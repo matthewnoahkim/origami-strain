@@ -207,7 +207,7 @@ function initDynamicSolver(globals){
                 positions[3*i+2] = nodePosition.z;
                 if (shouldUpdateColors){
                     if (nodeError>globals.strainClip) nodeError = globals.strainClip;
-                    var scaledVal = (1-nodeError/globals.strainClip) * 0.7;
+                    var scaledVal = (1-nodeError/globals.strainClip) * 0.6; // 0.6 = blue (0 strain) -> 0 = red
                     var color = new THREE.Color();
                     color.setHSL(scaledVal, 0.55, 0.74); // pastel strain map
                     colors[3*i] = color.r;

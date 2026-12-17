@@ -100,7 +100,7 @@
 <div class="sim-toolbar">
     <a class="loadFile" href="#">Import (FOLD)</a>
     <a id="exportSTL" href="#">Export (STL)</a>
-    <span class="sim-hint">Drag to rotate &nbsp;&bull;&nbsp; scroll to zoom &nbsp;&bull;&nbsp; click a parameter name for its definition</span>
+    <span class="sim-hint">Drag to rotate &nbsp;&bull;&nbsp; scroll to zoom</span>
     <input id="fileSelector" type="file" style="display: none;">
 </div>
 
@@ -108,39 +108,54 @@
     <aside id="inputParamsMenu" class="panel-side">
         <h3 class="panel-side__title">Parameters</h3>
         <div class="param-row">
-            <label class="param-label var" data-var="strainClip" tabindex="0">Max strain %</label>
+            <label class="param-label">Max strain %<sup class="var-num">1</sup></label>
             <div id="strainClip" class="sliderInput">
                 <div class="flat-slider"></div>
                 <input type="text" class="param-value" readonly>
             </div>
         </div>
         <div class="param-row">
-            <label class="param-label var" data-var="axialStiffness" tabindex="0">Axial stiffness</label>
+            <label class="param-label">Axial stiffness<sup class="var-num">2</sup></label>
             <div id="axialStiffness" class="sliderInput">
                 <div class="flat-slider"></div>
                 <input type="text" class="param-value" readonly>
             </div>
         </div>
         <div class="param-row">
-            <label class="param-label var" data-var="faceStiffness" tabindex="0">Face stiffness</label>
+            <label class="param-label">Face stiffness<sup class="var-num">3</sup></label>
             <div id="faceStiffness" class="sliderInput">
                 <div class="flat-slider"></div>
                 <input type="text" class="param-value" readonly>
             </div>
         </div>
         <div class="param-row">
-            <label class="param-label var" data-var="creaseStiffness" tabindex="0">Fold stiffness</label>
+            <label class="param-label">Fold stiffness<sup class="var-num">4</sup></label>
             <div id="creaseStiffness" class="sliderInput">
                 <div class="flat-slider"></div>
                 <input type="text" class="param-value" readonly>
             </div>
         </div>
         <div class="param-row">
-            <label class="param-label var" data-var="panelStiffness" tabindex="0">Facet crease stiffness</label>
+            <label class="param-label">Facet crease stiffness<sup class="var-num">5</sup></label>
             <div id="panelStiffness" class="sliderInput">
                 <div class="flat-slider"></div>
                 <input type="text" class="param-value" readonly>
             </div>
+        </div>
+        <div class="var-key">
+            <h3 class="panel-side__title">Key</h3>
+            <ol class="var-key__list">
+                <li><b>Max strain %</b> &ndash; strain shown as full red in the color map (display only).</li>
+                <li><b>Axial stiffness</b> &ndash; how strongly edges resist stretching.</li>
+                <li><b>Face stiffness</b> &ndash; how strongly triangles resist shearing.</li>
+                <li><b>Fold stiffness</b> &ndash; pull of mountain/valley creases toward their target angle.</li>
+                <li><b>Facet crease stiffness</b> &ndash; how flat the triangulating creases stay.</li>
+                <li><b>Damping ratio</b> &ndash; how quickly motion and wobble die out.</li>
+                <li><b>Fold speed</b> &ndash; how fast Play folds the pattern (1 &asymp; 10 s).</li>
+                <li><b>Dihedral angle</b> &ndash; fold angle when a row was recorded (0&deg; flat, 180&deg; folded).</li>
+                <li><b>Engineering strain</b> &ndash; average edge stretch as a % of original length.</li>
+                <li><b>Fold</b> &ndash; % of each crease&rsquo;s target angle applied (0% flat, 100% folded).</li>
+            </ol>
         </div>
     </aside>
     <div id="simulationCenter" class="viewport-3d">
@@ -150,14 +165,14 @@
         <h3 class="panel-side__title">Strain data</h3>
         <div class="panel-toolbar">
             <div class="toolbar-sliders">
-                <label class="param-label var" data-var="damping" tabindex="0">Damping ratio</label>
+                <label class="param-label">Damping ratio<sup class="var-num">6</sup></label>
                 <div id="percentDampingRight" class="sliderInput">
                     <div class="flat-slider"></div>
                     <input type="text" class="param-value" readonly>
                 </div>
             </div>
             <div class="toolbar-sliders">
-                <label class="param-label var" data-var="foldSpeed" tabindex="0">Fold speed</label>
+                <label class="param-label">Fold speed<sup class="var-num">7</sup></label>
                 <div id="foldSpeedRight" class="sliderInput">
                     <div class="flat-slider"></div>
                     <input type="text" class="param-value" readonly>
@@ -173,7 +188,7 @@
         </div>
         <table id="rightDataTable" class="table data-table-wrap">
             <thead>
-                <tr><th class="var" data-var="angle" tabindex="0">Dihedral angle (°)</th><th class="var" data-var="strain" tabindex="0">Engineering strain (%)</th></tr>
+                <tr><th>Dihedral angle (°)<sup class="var-num">8</sup></th><th>Engineering strain (%)<sup class="var-num">9</sup></th></tr>
             </thead>
             <tbody id="rightDataTableBody">
             </tbody>
@@ -232,7 +247,7 @@
         <div class="sliderInput" id="creasePercentBottom" style="flex: 1; min-width: 140px;">
             <div class="flat-slider ui-slider ui-corner-all ui-slider-horizontal ui-widget ui-widget-content" style="width: 100%;"></div>
         </div>
-        <span class="fold-label var" data-var="foldPercent" tabindex="0">Fold</span>
+        <span class="fold-label">Fold<sup class="var-num">10</sup></span>
         <div id="foldPercentageDisplay" class="fold-readout">
             <div id="currentFoldValue">67%</div>
         </div>
@@ -272,6 +287,5 @@ $(window).on('load', function() {
 });
 </script>
 
-<script src="js/glossary.js"></script>
 </body>
 </html>

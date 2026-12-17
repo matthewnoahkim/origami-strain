@@ -350,47 +350,46 @@ a.card .caption {
     border-top: 0.05rem solid var(--moss-line);
 }
 
-/* ---------- Click-to-define labels (simulator) ---------- */
-.var {
-    cursor: help;
-    text-decoration: underline dotted rgba(74, 93, 35, 0.6);
-    text-underline-offset: 3px;
-}
-
-.var:hover,
-.var:focus,
-.var.var-active {
-    outline: none;
-    color: var(--moss);
-    text-decoration-color: var(--moss);
-}
-
-.var-pop {
-    position: fixed;
-    z-index: 2000;
-    max-width: 17rem;
-    padding: 0.45rem 0.65rem 0.55rem;
-    background: #fff;
-    border: 0.05rem solid var(--moss);
-    border-top: 0.2rem solid var(--moss);
-    border-radius: 0.1rem;
-    box-shadow: 0 0.2rem 0.6rem rgba(34, 43, 16, 0.18);
-    font-family: var(--font);
-    font-size: 13px;
-    line-height: 1.45;
-    color: var(--text);
-}
-
-.var-pop__sym {
-    font-size: 15px;
+/* ---------- Numbered variables + key (simulator) ---------- */
+.var-num {
+    top: -0.55em;
+    margin-left: 2px;
+    font-size: 10px;
     font-weight: 700;
-    color: var(--moss-dark);
+    color: var(--moss);
 }
 
-.var-pop__name {
-    margin: 0 0 0.25rem;
+#inputParamsMenu {
+    display: flex;
+    flex-direction: column;
+}
+
+.var-key {
+    margin-top: auto;
+    padding-top: 18px;
+}
+
+.var-key__list {
+    margin: 0;
+    padding-left: 18px;
+    font-family: var(--font);
+    font-size: 11.5px;
+    line-height: 1.4;
     color: var(--text-light);
-    font-style: italic;
+}
+
+.var-key__list li {
+    margin-bottom: 4px;
+}
+
+.var-key__list li::marker {
+    color: var(--moss);
+    font-weight: 700;
+}
+
+.var-key__list b {
+    color: var(--text);
+    font-weight: 600;
 }
 
 /* ---------- Figures ---------- */

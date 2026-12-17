@@ -295,7 +295,7 @@ function initModel(globals){
         }
         // Default vertex colors so mesh is visible in axialStrain mode (solver overwrites these)
         var defaultColor = new THREE.Color();
-        defaultColor.setHSL(0.7, 0.55, 0.74); // zero-strain color of the pastel strain map
+        defaultColor.setHSL(0.6, 0.55, 0.74); // zero-strain color of the pastel strain map
         for (var i = 0; i < vertices.length; i++) {
             colors[3*i] = defaultColor.r;
             colors[3*i+1] = defaultColor.g;
