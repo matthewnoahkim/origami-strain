@@ -2,127 +2,16 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Origami Strain Solver</title>
+    <title>Origami Strain</title>
 
     <meta name="viewport" content="width=400">
 
     <link href="dependencies/bootstrap.min.css" rel="stylesheet" type="text/css"/>
     <link rel="stylesheet" type="text/css" href="dependencies/flat-ui.min.css"/>
     <link rel="stylesheet" type="text/css" href="dependencies/jquery-ui.min.css"/>
-    <link rel="stylesheet" type="text/css" href="css/nav.css"/>
+        <link rel="stylesheet" type="text/css" href="css/site.css"/>
     <link rel="stylesheet" type="text/css" href="css/main.css"/>
 
-    <style>
-        html, body {
-            overflow: hidden;
-            height: 100%;
-            margin: 0;
-            padding: 0;
-        }
-        
-        #homePage {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            z-index: 10000;
-            transition: opacity 0.45s ease;
-        }
-        
-        #homePage.hidden {
-            opacity: 0;
-            pointer-events: none;
-        }
-        
-        .welcome-banner {
-            text-align: center;
-            color: #000;
-            margin-bottom: 32px;
-            padding: 0 24px;
-        }
-        
-        .home-buttons {
-            display: flex;
-            gap: 16px;
-        }
-        
-        .wip-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.35);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 10001;
-        }
-        
-        .wip-overlay.active {
-            display: flex;
-        }
-        
-        .wip-content {
-            padding: 36px 40px;
-            text-align: center;
-            max-width: 440px;
-            animation: scaleIn 0.35s ease;
-        }
-        
-        .wip-content h2 {
-            margin-bottom: 12px;
-            font-size: 1.25rem;
-            font-weight: bold;
-        }
-        
-        .wip-content p {
-            font-size: 12px;
-            margin-bottom: 16px;
-            line-height: 1.4;
-        }
-        
-        .wip-close {
-            color: #000;
-            border: 2px outset #fff;
-            background: #ece9d8;
-            padding: 4px 16px;
-            cursor: pointer;
-            font-size: 12px;
-            font-family: Tahoma, Arial, sans-serif;
-        }
-        
-        .wip-close:hover {
-            background: #f5f4ea;
-        }
-        
-        #creasePercentBottom .ui-slider-handle,
-        #creasePercentBottom .ui-slider-handle:focus,
-        #creasePercentBottom .ui-slider-handle:active {
-            outline: none !important;
-            box-shadow: none !important;
-        }
-        #creasePercentBottom .ui-slider-handle::before,
-        #creasePercentBottom .ui-slider-handle::after {
-            display: none !important;
-        }
-        
-        @keyframes scaleIn {
-            from {
-                transform: scale(0.8);
-                opacity: 0;
-            }
-            to {
-                transform: scale(1);
-                opacity: 1;
-            }
-        }
-    </style>
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-3S37V84BNX"></script>
@@ -194,73 +83,60 @@
 </head>
 <body>
 
-<!-- Home Page -->
-<div id="homePage">
-    <div class="welcome-banner">
-        <h1>Origami Strain Solver</h1>
-    </div>
-    <div class="home-buttons">
-        <button class="home-btn" id="foldStlBtn">Open</button>
-    </div>
-</div>
-
-<!-- Work in Progress Overlay -->
-<div class="wip-overlay" id="wipOverlay">
-    <div class="wip-content">
-        <h2>Work in Progress</h2>
-        <p>This feature is currently under development. Check back soon!</p>
-        <button class="wip-close" id="wipClose">Close</button>
-    </div>
-</div>
-
-<nav id="globalNav" class="navbar navbar-inverse navbar-embossed" role="navigation">
-    <div class="collapse navbar-collapse" id="navbar-collapse-01">
-        <ul class="nav navbar-nav navbar-left">
-            <li><a class="loadFile" href="#">Import (FOLD)</a></li>
-            <li><a id="exportSTL" href="#">Export (STL)</a></li>
+<header class="md-header">
+    <div class="md-grid md-header__inner">
+        <span class="md-header__title">Origami Strain</span>
+        <ul class="md-header__nav">
+            <li><a href="overview.html">Overview</a></li>
+            <li><a href="model.html">Model</a></li>
+            <li><a href="solver.html">Solver</a></li>
+            <li><a href="strain.html">Strain</a></li>
+            <li><a href="performance.html">Performance</a></li>
+            <li><a href="limitations.html">Limitations</a></li>
         </ul>
-        <ul class="nav navbar-nav navbar-right">
-            <li><a id="backToHome" href="#">← Back to Home</a></li>
-        </ul>
-
-    </div><!-- /.navbar-collapse -->
+        <a class="md-header__sim" href="index.html" aria-current="page">Simulator</a>
+    </div>
+</header>
+<div class="sim-toolbar">
+    <a class="loadFile" href="#">Import (FOLD)</a>
+    <a id="exportSTL" href="#">Export (STL)</a>
+    <span class="sim-hint">Drag to rotate &nbsp;&bull;&nbsp; scroll to zoom &nbsp;&bull;&nbsp; click a parameter name for its definition</span>
     <input id="fileSelector" type="file" style="display: none;">
-
-</nav>
+</div>
 
 <div id="simulationLayout" class="app-main">
     <aside id="inputParamsMenu" class="panel-side">
-        <h3 class="panel-side__title">Input parameters</h3>
+        <h3 class="panel-side__title">Parameters</h3>
         <div class="param-row">
-            <label class="param-label">Max strain %</label>
+            <label class="param-label var" data-var="strainClip" tabindex="0">Max strain %</label>
             <div id="strainClip" class="sliderInput">
                 <div class="flat-slider"></div>
                 <input type="text" class="param-value" readonly>
             </div>
         </div>
         <div class="param-row">
-            <label class="param-label">Axial stiffness</label>
+            <label class="param-label var" data-var="axialStiffness" tabindex="0">Axial stiffness</label>
             <div id="axialStiffness" class="sliderInput">
                 <div class="flat-slider"></div>
                 <input type="text" class="param-value" readonly>
             </div>
         </div>
         <div class="param-row">
-            <label class="param-label">Face stiffness</label>
+            <label class="param-label var" data-var="faceStiffness" tabindex="0">Face stiffness</label>
             <div id="faceStiffness" class="sliderInput">
                 <div class="flat-slider"></div>
                 <input type="text" class="param-value" readonly>
             </div>
         </div>
         <div class="param-row">
-            <label class="param-label">Fold stiffness</label>
+            <label class="param-label var" data-var="creaseStiffness" tabindex="0">Fold stiffness</label>
             <div id="creaseStiffness" class="sliderInput">
                 <div class="flat-slider"></div>
                 <input type="text" class="param-value" readonly>
             </div>
         </div>
         <div class="param-row">
-            <label class="param-label">Facet crease stiffness</label>
+            <label class="param-label var" data-var="panelStiffness" tabindex="0">Facet crease stiffness</label>
             <div id="panelStiffness" class="sliderInput">
                 <div class="flat-slider"></div>
                 <input type="text" class="param-value" readonly>
@@ -270,17 +146,18 @@
     <div id="simulationCenter" class="viewport-3d">
         <div id="threeContainer"></div>
     </div>
-    <aside id="rightTablePanel" class="panel-side panel-side--right" style="width: 288px; min-width: 288px; display: flex; flex-direction: column;">
+    <aside id="rightTablePanel" class="panel-side panel-side--right">
+        <h3 class="panel-side__title">Strain data</h3>
         <div class="panel-toolbar">
             <div class="toolbar-sliders">
-                <label class="param-label">Damping ratio</label>
+                <label class="param-label var" data-var="damping" tabindex="0">Damping ratio</label>
                 <div id="percentDampingRight" class="sliderInput">
                     <div class="flat-slider"></div>
                     <input type="text" class="param-value" readonly>
                 </div>
             </div>
             <div class="toolbar-sliders">
-                <label class="param-label">Fold speed</label>
+                <label class="param-label var" data-var="foldSpeed" tabindex="0">Fold speed</label>
                 <div id="foldSpeedRight" class="sliderInput">
                     <div class="flat-slider"></div>
                     <input type="text" class="param-value" readonly>
@@ -296,7 +173,7 @@
         </div>
         <table id="rightDataTable" class="table data-table-wrap">
             <thead>
-                <tr><th>Dihedral angle (°)</th><th>Engineering Strain (%)</th></tr>
+                <tr><th class="var" data-var="angle" tabindex="0">Dihedral angle (°)</th><th class="var" data-var="strain" tabindex="0">Engineering strain (%)</th></tr>
             </thead>
             <tbody id="rightDataTableBody">
             </tbody>
@@ -355,6 +232,7 @@
         <div class="sliderInput" id="creasePercentBottom" style="flex: 1; min-width: 140px;">
             <div class="flat-slider ui-slider ui-corner-all ui-slider-horizontal ui-widget ui-widget-content" style="width: 100%;"></div>
         </div>
+        <span class="fold-label var" data-var="foldPercent" tabindex="0">Fold</span>
         <div id="foldPercentageDisplay" class="fold-readout">
             <div id="currentFoldValue">67%</div>
         </div>
@@ -383,45 +261,17 @@ document.addEventListener('DOMContentLoaded', function() {
     }, 1000);
 });
 
-document.addEventListener('DOMContentLoaded', function() {
-    var homePage = document.getElementById('homePage');
-    var foldStlBtn = document.getElementById('foldStlBtn');
-    var wipOverlay = document.getElementById('wipOverlay');
-    var wipClose = document.getElementById('wipClose');
-    var backToHomeBtn = document.getElementById('backToHome');
-    
-    foldStlBtn.addEventListener('click', function() {
-        homePage.classList.add('hidden');
-        setTimeout(function() {
-            homePage.style.display = 'none';
-            if (typeof globals !== 'undefined' && globals.importer) {
-                globals.importer.importDemoFile('miura-4x4.fold');
-            }
-            if (typeof globals !== 'undefined' && globals.threeView) {
-                globals.threeView.onWindowResize();
-            }
-        }, 500);
-    });
-    
-    backToHomeBtn.addEventListener('click', function(e) {
-        e.preventDefault();
-        homePage.style.display = 'flex';
-        setTimeout(function() {
-            homePage.classList.remove('hidden');
-        }, 10);
-    });
-    
-    wipClose.addEventListener('click', function() {
-        wipOverlay.classList.remove('active');
-    });
-    
-    wipOverlay.addEventListener('click', function(e) {
-        if (e.target === wipOverlay) {
-            wipOverlay.classList.remove('active');
-        }
-    });
+// Load the demo Miura-Ori pattern once the simulator has initialized
+$(window).on('load', function() {
+    if (typeof globals !== 'undefined' && globals.importer) {
+        globals.importer.importDemoFile('miura-4x4.fold');
+    }
+    if (typeof globals !== 'undefined' && globals.threeView) {
+        globals.threeView.onWindowResize();
+    }
 });
 </script>
 
+<script src="js/glossary.js"></script>
 </body>
 </html>

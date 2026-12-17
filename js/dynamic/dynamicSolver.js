@@ -209,7 +209,7 @@ function initDynamicSolver(globals){
                     if (nodeError>globals.strainClip) nodeError = globals.strainClip;
                     var scaledVal = (1-nodeError/globals.strainClip) * 0.7;
                     var color = new THREE.Color();
-                    color.setHSL(scaledVal, 1, 0.5);
+                    color.setHSL(scaledVal, 0.55, 0.74); // pastel strain map
                     colors[3*i] = color.r;
                     colors[3*i+1] = color.g;
                     colors[3*i+2] = color.b;

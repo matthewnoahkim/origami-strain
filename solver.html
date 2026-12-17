@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Solver — Origami Strain</title>
+    <link rel="stylesheet" href="css/site.css">
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-3S37V84BNX"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-3S37V84BNX');
+    </script>
+</head>
+<body>
+<header class="md-header">
+    <div class="md-grid md-header__inner">
+        <span class="md-header__title">Origami Strain</span>
+        <ul class="md-header__nav">
+            <li><a href="overview.html">Overview</a></li>
+            <li><a href="model.html">Model</a></li>
+            <li><a href="solver.html" aria-current="page">Solver</a></li>
+            <li><a href="strain.html">Strain</a></li>
+            <li><a href="performance.html">Performance</a></li>
+            <li><a href="limitations.html">Limitations</a></li>
+        </ul>
+        <a class="md-header__sim" href="index.html">Simulator</a>
+    </div>
+</header>
+<div class="md-container">
+    <div class="md-grid md-main">
+        <aside class="md-sidebar">
+            <nav class="md-toc">
+                <a class="md-toc__title" href="#">Solver</a>
+                <ul>
+                <li><a href="#explicit-vs-implicit-methods">Explicit vs. implicit methods</a></li>
+                <li><a href="#integration">Integration</a></li>
+                <li><a href="#time-step">Time step</a></li>
+                <li><a href="#damping">Damping</a></li>
+                <li><a href="#one-simulation-step-on-the-gpu">One simulation step on the GPU</a></li>
+                <li><a href="#parameters">Parameters</a></li>
+                </ul>
+            </nav>
+        </aside>
+        <article class="md-content">
+<h1>Solver</h1>
+    <p class="lead">Instead of assembling and solving one large stiffness matrix, the solver moves every node forward in small time steps using only the forces from its immediate neighbors. That makes each node independent, so all of them can be updated in parallel on the GPU.</p>
+
+    <h2 id="explicit-vs-implicit-methods">Explicit vs. implicit methods</h2>
+    <p>Most origami simulators, including rigid-origami solvers and finite-element models, are <em>implicit</em>: at each step they build a global stiffness (Jacobian) matrix and solve a linear system for small displacements, repeating until the large folding motion is reached. This is accurate and allows large steps, but each step is expensive and hard to parallelize.</p>
+    <p>This solver keeps the same constraints as the implicit bar-and-hinge methods (see <a href="model.html">Model</a>) but rewrites them in an <em>explicit</em>, dynamic form. Constraints are compliant rather than exact, which lets the user trade speed against accuracy.</p>
+
+    <h2 id="integration">Integration</h2>
+    <p>The total force on each node is the sum of the forces from every beam, crease and face it belongs to:</p>
+    <div class="eq"><math display="block"><mrow><msub><mi mathvariant="normal" style="font-weight:bold">F</mi><mtext>total</mtext></msub><mo>=</mo><munder><mo>∑</mo><mtext>beams</mtext></munder><msub><mi mathvariant="normal" style="font-weight:bold">F</mi><mtext>beam</mtext></msub><mo>+</mo><munder><mo>∑</mo><mtext>creases</mtext></munder><msub><mi mathvariant="normal" style="font-weight:bold">F</mi><mtext>crease</mtext></msub><mo>+</mo><munder><mo>∑</mo><mtext>faces</mtext></munder><msub><mi mathvariant="normal" style="font-weight:bold">F</mi><mtext>face</mtext></msub></mrow></math><span class="num">(1)</span></div>
+    <p>Unlike prior work, these forces are not assembled into a global stiffness or Jacobian matrix: each node&rsquo;s displacement is computed separately, which is what makes the work parallel. Acceleration follows from Newton&rsquo;s second law, taking every node&rsquo;s mass as <i>m</i> = 1 (a more accurate nodal mass would give more realistic dynamics):</p>
+    <div class="eq"><math display="block"><mrow><mi mathvariant="normal" style="font-weight:bold">a</mi><mo>=</mo><mfrac><mrow><msub><mi mathvariant="normal" style="font-weight:bold">F</mi><mtext>total</mtext></msub></mrow><mrow><mi>m</mi></mrow></mfrac></mrow></math><span class="num">(2)</span></div>
+    <p>Velocity and position are then advanced with forward Euler integration, starting from rest (<b>v</b><sub>0</sub> = 0):</p>
+    <div class="eq"><math display="block"><mrow><msub><mi mathvariant="normal" style="font-weight:bold">v</mi><mrow><mi>t</mi><mo>+</mo><mi>Δt</mi></mrow></msub><mo>=</mo><msub><mi mathvariant="normal" style="font-weight:bold">v</mi><mi>t</mi></msub><mo>+</mo><mi mathvariant="normal" style="font-weight:bold">a</mi><mi>Δt</mi></mrow></math><span class="num">(3)</span></div>
+    <div class="eq"><math display="block"><mrow><msub><mi mathvariant="normal" style="font-weight:bold">p</mi><mrow><mi>t</mi><mo>+</mo><mi>Δt</mi></mrow></msub><mo>=</mo><msub><mi mathvariant="normal" style="font-weight:bold">p</mi><mi>t</mi></msub><mo>+</mo><msub><mi mathvariant="normal" style="font-weight:bold">v</mi><mrow><mi>t</mi><mo>+</mo><mi>Δt</mi></mrow></msub><mi>Δt</mi></mrow></math><span class="num">(4)</span></div>
+
+    <h2 id="time-step">Time step</h2>
+    <p>The time step &Delta;<i>t</i> has to be small enough to stay numerically stable, but no smaller than necessary or the simulation slows down. It is chosen from the highest natural frequency of any constraint:</p>
+    <div class="eq"><math display="block"><mrow><mi>Δt</mi><mo>&lt;</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mrow><mn>2</mn><mi>π</mi><msub><mi>ω</mi><mtext>max</mtext></msub></mrow></mrow></mfrac></mrow></math><span class="num">(5)</span></div>
+    <p>Because axial stiffness is always set much higher than the other stiffnesses, only the axial springs are considered, with <i>m</i><sub>min</sub> the smaller of the two node masses on a beam:</p>
+    <div class="eq"><math display="block"><mrow><mi>ω</mi><mo>=</mo><msqrt><mfrac><mrow><msub><mi>k</mi><mtext>axial</mtext></msub></mrow><mrow><msub><mi>m</mi><mtext>min</mtext></msub></mrow></mfrac></msqrt></mrow></math><span class="num">(6)</span></div>
+
+    <h2 id="damping">Damping</h2>
+    <p>Left alone, the system would oscillate for a long time before numerical dissipation settled it. Viscous damping is added between each node and its neighbors, based on their relative velocity:</p>
+    <div class="eq"><math display="block"><mrow><msub><mi mathvariant="normal" style="font-weight:bold">F</mi><mtext>damping</mtext></msub><mo>=</mo><mi>c</mi><mo>(</mo><msub><mi mathvariant="normal" style="font-weight:bold">v</mi><mtext>neighbor</mtext></msub><mo>−</mo><mi mathvariant="normal" style="font-weight:bold">v</mi><mo>)</mo></mrow></math><span class="num">(7)</span></div>
+    <div class="eq"><math display="block"><mrow><mi>c</mi><mo>=</mo><mn>2</mn><mi>ζ</mi><msqrt><mrow><msub><mi>k</mi><mtext>axial</mtext></msub><mi>m</mi></mrow></msqrt></mrow></math><span class="num">(8)</span></div>
+    <p>&zeta; is the damping ratio and <i>m</i> the node mass (again 1). Damping between neighbors is cheaper than damping every constraint separately, and per-constraint critical damping still left the structure under-damped overall. Most patterns are stable for 0.01 &le; &zeta; &le; 0.5.</p>
+
+    <h2 id="one-simulation-step-on-the-gpu">One simulation step on the GPU</h2>
+    <p>Stiffness and damping coefficients, and a lookup table of which nodes, edges and faces are connected, are computed once before the solver starts. Each step then runs as a sequence of WebGL fragment shaders, one thread per element:</p>
+    <figure class="fig ">
+<svg viewBox="-2 0 912 160" role="img" aria-label="GPU simulation step"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2114"/></marker>
+  <marker id="ahm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4a5d23"/></marker>
+</defs><rect x="0" y="24" width="158" height="70" rx="3" fill="#eef1e5" stroke="#4a5d23" stroke-width="1.5"/><text x="12" y="50" class="t-b">1. Face normals</text><text x="12" y="74" class="t-s">1 thread / face</text><line x1="160" y1="59" x2="184" y2="59" stroke="#1d2114" stroke-width="1.5" marker-end="url(#ah)"/><rect x="188" y="24" width="158" height="70" rx="3" fill="#eef1e5" stroke="#4a5d23" stroke-width="1.5"/><text x="200" y="50" class="t-b">2. Fold angles</text><text x="200" y="74" class="t-s">1 thread / edge</text><line x1="348" y1="59" x2="372" y2="59" stroke="#1d2114" stroke-width="1.5" marker-end="url(#ah)"/><rect x="376" y="24" width="158" height="70" rx="3" fill="#eef1e5" stroke="#4a5d23" stroke-width="1.5"/><text x="388" y="50" class="t-b">3. Crease coefficients</text><text x="388" y="74" class="t-s">1 thread / edge</text><line x1="536" y1="59" x2="560" y2="59" stroke="#1d2114" stroke-width="1.5" marker-end="url(#ah)"/><rect x="564" y="24" width="158" height="70" rx="3" fill="#eef1e5" stroke="#4a5d23" stroke-width="1.5"/><text x="576" y="50" class="t-b">4. Forces &amp; velocities</text><text x="576" y="74" class="t-s">1 thread / node</text><line x1="724" y1="59" x2="748" y2="59" stroke="#1d2114" stroke-width="1.5" marker-end="url(#ah)"/><rect x="752" y="24" width="158" height="70" rx="3" fill="#eef1e5" stroke="#4a5d23" stroke-width="1.5"/><text x="764" y="50" class="t-b">5. Positions</text><text x="764" y="74" class="t-s">1 thread / node</text><path d="M 831.0 94 L 831.0 130 L 79.0 130 L 79.0 98" fill="none" stroke="#4a5d23" stroke-width="1.5" marker-end="url(#ahm)"/><text x="455.0" y="150" text-anchor="middle" class="t-s" fill="#4a5d23">next time step · draw to screen every N steps</text></svg>
+<figcaption>One simulation step, run as five WebGL shader passes. Each pass processes every face, edge or node in parallel.</figcaption>
+</figure>
+    <ol>
+        <li>Compute the normal of every triangle (one face per thread).</li>
+        <li>Compute the current fold angle of every edge (one edge per thread).</li>
+        <li>Compute the crease-force coefficients of Model equations 7&ndash;9 for every edge.</li>
+        <li>Compute forces and velocities for every node (one node per thread).</li>
+        <li>Compute new positions for every node (one node per thread).</li>
+    </ol>
+    <p>After a set number of steps (adjustable in the original app) the geometry is drawn to the screen. WebGL was chosen over frameworks like CUDA so the simulator runs in any modern browser on any operating system.</p>
+
+    <h2 id="parameters">Parameters</h2>
+    <p>The simulator starts with the values used for most reference examples. Every value can be changed live from the side panels.</p>
+    <table>
+        <thead><tr><th>Simulator control</th><th>Symbol</th><th>Default</th></tr></thead>
+        <tbody>
+            <tr><td>Axial stiffness</td><td><i>EA</i></td><td>20</td></tr>
+            <tr><td>Face stiffness</td><td><i>k</i><sub>face</sub></td><td>0.2</td></tr>
+            <tr><td>Fold stiffness</td><td><i>k</i><sub>fold</sub></td><td>0.7</td></tr>
+            <tr><td>Facet crease stiffness</td><td><i>k</i><sub>facet</sub></td><td>0.7</td></tr>
+            <tr><td>Damping ratio</td><td>&zeta;</td><td>0.45</td></tr>
+        </tbody>
+    </table>
+    <p>Some examples use different settings: a hexagonal hypar variant with <i>EA</i> = 100 and <i>k</i><sub>face</sub> = 1, and a dynamic circular-pleat animation with &zeta; = 0.2 (target fold &plusmn;7&pi;/10 on every mountain and valley crease).</p>
+    <p>Stiffer settings give more accurate geometry but force a smaller time step, so the model takes longer to settle. A practical approach is to fold with the defaults and raise the stiffness once the model is close to its final shape.</p>
+        </article>
+    </div>
+</div>
+</body>
+</html>

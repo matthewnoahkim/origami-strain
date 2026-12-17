@@ -1,137 +1,124 @@
-/* Origami Strain Solver — traditional / classic theme */
+/* Origami Strain — simulator page (loads after site.css; overrides Bootstrap / Flat UI) */
 
 :root {
-    --bg-app: #d4d0c8;
-    --bg-panel: #ece9d8;
-    --bg-panel-2: #f5f4ea;
-    --bg-viewport: #808080;
-    --border: #808080;
-    --border-light: #aca899;
-    --text: #000000;
-    --text-muted: #333333;
-    --accent: #316ac5;
-    --font: Tahoma, "Segoe UI", Arial, sans-serif;
-    --font-size-base: 14px;
-    --font-size-sm: 13px;
+    --line: #000;
+    --line-soft: #bbb;
+    --panel: #fff;
+    --tint: #e8e8e8;
+    --font: Roboto, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif;
+}
+
+html {
+    font-size: 20px;   /* Bootstrap sets 10px; header and tabs are sized in rem */
 }
 
 html, body {
-    font-family: var(--font);
-    font-size: var(--font-size-base);
-    overflow: hidden;
     height: 100%;
-    margin: 0;
-    padding: 0;
-    background: var(--bg-app);
-    color: var(--text);
+    overflow: hidden;
+    background: #fff;
+    color: #000;
 }
 
-/* Home */
-#homePage {
-    background: var(--bg-panel) !important;
-    border: 2px outset #fff;
+body {
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
 }
 
-.welcome-banner h1 {
-    font-weight: bold !important;
-    font-size: 2.5rem !important;
-    color: var(--text) !important;
-    font-family: Georgia, "Times New Roman", serif !important;
+/* Header, tabs and toolbar */
+.md-header {
+    flex: 0 0 auto;
+    line-height: 1.6;   /* same as the other pages */
 }
 
-.home-btn {
-    border: 2px outset #fff !important;
-    border-radius: 0 !important;
-    background: #ece9d8 !important;
-    color: var(--text) !important;
-    font-weight: normal !important;
-    font-size: 18px !important;
-    padding: 8px 28px !important;
-    cursor: pointer;
+.sim-toolbar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 6px 24px;
+    padding: 8px 16px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+    font-size: 14px;
 }
 
-.home-btn:hover {
-    background: #f5f4ea !important;
+.sim-toolbar {
+    background: #eef1e5;
 }
 
-.home-btn:active {
-    border-style: inset !important;
+.sim-toolbar a:link,
+.sim-toolbar a:visited {
+    color: #4a5d23;
+    font-weight: 700;
+    padding: 0 3px;
 }
 
-/* Nav */
-#globalNav.navbar {
-    background: var(--bg-panel) !important;
-    border: none !important;
-    border-bottom: 1px solid var(--border) !important;
-    box-shadow: none !important;
-    min-height: 28px;
-    border-radius: 0 !important;
+.sim-toolbar a:hover {
+    background: #4a5d23;
+    color: #fff;
 }
 
-#globalNav .navbar-nav > li > a {
-    color: var(--text) !important;
-    font-weight: normal;
-    font-size: var(--font-size-base);
-    padding: 6px 12px !important;
-}
-
-#globalNav .navbar-nav > li > a:hover,
-#globalNav .navbar-nav > li > a:focus {
-    color: var(--accent) !important;
-    background: var(--bg-panel-2) !important;
-    text-decoration: underline;
+.sim-hint {
+    margin-left: auto;
+    color: rgba(0, 0, 0, 0.54);
+    font-size: 13px;
 }
 
 /* Main layout */
 .app-main {
     display: flex;
-    flex: 1;
+    flex: 1 1 auto;
     min-height: 0;
-    height: calc(100vh - 28px - 48px);
 }
 
 .panel-side {
-    width: 268px;
-    min-width: 268px;
+    width: 270px;
+    min-width: 270px;
     flex-shrink: 0;
     overflow-y: auto;
-    background: var(--bg-panel);
-    border-right: 1px solid var(--border);
-    padding: 10px !important;
+    background: var(--panel);
+    padding: 14px 20px 14px 20px;
 }
 
 .panel-side--right {
-    border-left: 1px solid var(--border) !important;
-    border-right: none !important;
+    width: 300px;
+    min-width: 300px;
+    display: flex;
+    flex-direction: column;
 }
 
 .panel-side__title {
-    margin: 0 0 10px 0;
-    padding-bottom: 4px;
-    color: var(--text);
-    font-size: var(--font-size-base);
-    font-weight: bold;
-    border-bottom: 1px solid var(--border-light);
+    margin: 0 0 14px;
+    padding: 0 0 6px;
+    color: #35431a;
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    line-height: 1.4;
+    border-bottom: 2px solid #4a5d23;
 }
 
 .param-row {
-    margin-bottom: 10px;
+    margin-bottom: 12px;
 }
 
 .param-label {
     display: block;
-    color: var(--text);
-    font-size: var(--font-size-base);
+    margin-bottom: 4px;
+    font-family: var(--font);
+    font-size: 14px;
     font-weight: normal;
-    margin-bottom: 3px;
+    color: #1d2114;
 }
 
-/* Slider + value on same row */
 .sliderInput {
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: 6px;
+    gap: 10px;
     width: 100%;
 }
 
@@ -143,34 +130,35 @@ html, body {
 .param-value,
 .panel-side input[type="text"][readonly] {
     flex-shrink: 0;
-    width: 44px !important;
-    background: #ffffff !important;
-    border: 1px inset var(--border-light) !important;
-    border-radius: 0 !important;
-    color: var(--text) !important;
-    padding: 2px 4px !important;
-    font-size: var(--font-size-base) !important;
-    text-align: right;
+    width: 48px !important;
+    height: auto !important;
     margin: 0 !important;
+    padding: 1px 4px !important;
+    background: #fff !important;
+    border: 1px solid rgba(0, 0, 0, 0.3) !important;
+    border-radius: 2px !important;
+    box-shadow: none !important;
+    color: #000 !important;
+    font-family: var(--font) !important;
+    font-size: 14px !important;
+    text-align: right;
 }
 
+/* 3D viewport */
 .viewport-3d {
     flex: 1;
     min-width: 0;
     min-height: 0;
     position: relative;
     overflow: hidden;
-    background: var(--bg-viewport);
-    border-left: 1px solid var(--border);
-    border-right: 1px solid var(--border);
+    background: #fff;
+    border-left: 1px solid var(--line-soft);
+    border-right: 1px solid var(--line-soft);
 }
 
 #threeContainer {
     position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
+    inset: 0;
 }
 
 #threeContainer canvas {
@@ -188,36 +176,38 @@ html, body {
     z-index: -1;
 }
 
-/* Right panel toolbar */
+/* Buttons (Material-style) */
+.btn-classic,
+.btn-play {
+    font-family: var(--font) !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    line-height: 1.4 !important;
+    border: 2px solid #4a5d23 !important;
+    border-radius: 2px !important;
+    background: #fff !important;
+    color: #4a5d23 !important;
+    padding: 5px 14px !important;
+    cursor: pointer;
+    box-shadow: none !important;
+    transition: background 0.15s, color 0.15s;
+}
+
+.btn-classic:hover,
+.btn-play:hover {
+    background: #4a5d23 !important;
+    color: #fff !important;
+}
+
 .panel-toolbar {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    margin-bottom: 10px;
+    gap: 10px;
+    margin-bottom: 12px;
 }
 
 .toolbar-sliders {
     width: 100%;
-}
-
-.btn-classic {
-    border: 2px outset #fff;
-    border-radius: 0;
-    font-family: var(--font);
-    font-weight: normal;
-    font-size: var(--font-size-base);
-    cursor: pointer;
-    padding: 3px 10px;
-    background: #ece9d8;
-    color: var(--text);
-}
-
-.btn-classic:hover {
-    background: #f5f4ea;
-}
-
-.btn-classic:active {
-    border-style: inset;
 }
 
 .panel-collect-row {
@@ -227,133 +217,99 @@ html, body {
 .btn-collect {
     display: block;
     width: 100%;
-    padding: 6px 12px;
-    font-weight: bold;
-    background: #c0dcc0;
-    border: 2px outset #fff;
+    padding: 8px 12px !important;
+    background: #4a5d23 !important;
+    color: #fff !important;
+}
+
+.btn-collect:hover {
+    background: #35431a !important;
+    border-color: #35431a !important;
+}
+
+.panel-actions {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
 }
 
 .btn-export,
 .btn-chart {
     flex: 1 1 0;
     min-width: 0;
-    box-sizing: border-box;
-    background: #ece9d8;
-}
-
-.panel-actions {
-    margin-bottom: 10px;
-    display: flex;
-    flex-wrap: nowrap;
-    gap: 6px;
-}
-.data-table-wrap {
-    width: 100%;
-    color: var(--text);
-    font-size: var(--font-size-base);
-    flex: 1;
-    border-collapse: collapse;
-    border: 1px inset var(--border-light);
-    background: #ffffff;
-}
-
-.data-table-wrap thead {
-    background: var(--bg-panel);
-}
-
-.data-table-wrap th {
-    text-align: left;
-    padding: 4px 6px;
-    font-size: var(--font-size-sm);
-    font-weight: bold;
-    color: var(--text);
-    border: 1px solid var(--border-light);
-}
-
-.data-table-wrap tbody tr:nth-child(even) {
-    background: #f5f4ea;
-}
-
-.data-table-wrap tbody td {
-    padding: 3px 6px;
-    font-size: var(--font-size-base);
-    border: 1px solid var(--border-light);
-    color: var(--text);
-    font-variant-numeric: tabular-nums;
 }
 
 /* Data table */
+.data-table-wrap {
+    width: 100%;
+    margin: 0;
+    border-collapse: collapse;
+    background: #fff;
+    font-size: 14px;
+    color: rgba(0, 0, 0, 0.87);
+}
+
+.data-table-wrap th {
+    padding: 4px 6px 4px 0;
+    font-weight: bold;
+    color: #35431a;
+    border: none;
+    border-bottom: 2px solid #4a5d23;
+}
+
+.data-table-wrap tbody td {
+    padding: 2px 6px 2px 0;
+    border: none;
+    border-bottom: 1px solid #ddd;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Fold dock */
 .dock-fold {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: var(--bg-panel) !important;
-    border-top: 1px solid var(--border) !important;
-    padding: 6px 12px !important;
-    z-index: 1000;
+    flex: 0 0 auto;
+    background: #fff;
+    border-top: 1px solid rgba(0, 0, 0, 0.12);
+    padding: 8px 20px;
 }
 
 .dock-fold__inner {
     display: flex;
-    flex-direction: row;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    width: 100%;
-    max-width: 520px;
+    gap: 14px;
+    max-width: 640px;
     margin: 0 auto;
 }
 
+.fold-label {
+    font-size: 14px;
+}
+
 .fold-readout {
-    background: #ffffff !important;
-    color: var(--text) !important;
-    padding: 2px 8px !important;
-    border-radius: 0 !important;
-    border: 1px inset var(--border-light) !important;
-    min-width: 44px;
+    min-width: 52px;
+    padding: 2px 6px;
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.3);
+    border-radius: 2px;
+    text-align: right;
     font-variant-numeric: tabular-nums;
 }
 
-.fold-readout #currentFoldValue {
-    font-weight: normal !important;
-    font-size: var(--font-size-base) !important;
-}
-
-.btn-play {
-    padding: 3px 14px !important;
-    background: #ece9d8 !important;
-    color: var(--text) !important;
-    border: 2px outset #fff !important;
-    border-radius: 0 !important;
-    font-size: var(--font-size-base) !important;
-    font-weight: normal !important;
-    font-family: var(--font) !important;
-    cursor: pointer;
-}
-
-.btn-play:hover {
-    background: #f5f4ea !important;
-}
-
-.btn-play:active {
-    border-style: inset !important;
-}
-
-/* jQuery UI sliders — classic track */
+/* jQuery UI sliders */
 #inputParamsMenu .ui-slider,
 #rightTablePanel .ui-slider,
 #creasePercentBottom .ui-slider {
-    height: 8px !important;
-    border: 1px inset var(--border-light) !important;
+    height: 4px !important;
+    margin: 0 !important;
+    border: none !important;
     border-radius: 0 !important;
-    background: #ffffff !important;
+    background: #c5cfae !important;
 }
 
 #inputParamsMenu .ui-slider-range,
 #rightTablePanel .ui-slider-range,
 #creasePercentBottom .ui-slider-range {
-    background: var(--accent) !important;
+    background: #4a5d23 !important;
     border-radius: 0 !important;
 }
 
@@ -361,18 +317,17 @@ html, body {
 #rightTablePanel .ui-slider-handle,
 #creasePercentBottom .ui-slider-handle {
     width: 12px !important;
-    height: 18px !important;
+    height: 16px !important;
     top: 50% !important;
-    margin-top: -9px !important;
+    margin-top: -8px !important;
     margin-left: -6px !important;
+    border: none !important;
     border-radius: 0 !important;
-    background: #ece9d8 !important;
-    border: 2px outset #fff !important;
+    background: #4a5d23 !important;
+    border-radius: 2px !important;
     box-shadow: none !important;
-}
-
-#creasePercentBottom .ui-slider-handle {
     outline: none !important;
+    cursor: pointer;
 }
 
 #creasePercentBottom .ui-slider-handle::before,
@@ -380,72 +335,48 @@ html, body {
     display: none !important;
 }
 
-/* WIP modal */
-.wip-content {
-    background: var(--bg-panel) !important;
-    border: 2px outset #fff !important;
-    border-radius: 0 !important;
-    color: var(--text);
-}
-
-.wip-content h2 {
-    color: var(--text) !important;
-    font-family: Georgia, "Times New Roman", serif;
-}
-
-.wip-content p {
-    color: var(--text-muted) !important;
-}
-
-.wip-close {
-    background: #ece9d8 !important;
-    border: 2px outset #fff !important;
-    border-radius: 0 !important;
-    color: var(--text) !important;
-}
-
-/* Bootstrap modals */
+/* Bootstrap modals (Import / Export dialogs) */
 .modal-content {
-    background: var(--bg-panel);
-    border: 2px outset #fff;
+    background: #fff;
+    border: 2px solid #4a5d23;
     border-radius: 0;
-    color: var(--text);
+    box-shadow: none;
+    color: #000;
+    font-family: var(--font);
 }
 
 .modal-body .close {
-    color: var(--text);
+    color: #000;
     opacity: 1;
     text-shadow: none;
 }
 
-.modal-footer .btn-success {
-    background: #ece9d8;
-    border: 2px outset #fff;
-    border-radius: 0;
-    color: var(--text);
-}
-
 .modal-body .form-control,
 .modal-body input[type="text"] {
-    background: #ffffff !important;
-    border: 1px inset var(--border-light) !important;
-    color: var(--text) !important;
+    background: #fff !important;
+    border: 1px solid #000 !important;
     border-radius: 0 !important;
+    color: #000 !important;
 }
 
-.modal-body b {
-    color: var(--text);
-    font-weight: bold;
+.modal-footer .btn-success {
+    background: #4a5d23;
+    border: 2px solid #4a5d23;
+    border-radius: 0;
+    color: #fff;
+    font-family: var(--font);
 }
 
-body {
-    background: var(--bg-app);
-}
-
-#globalNav.navbar-inverse .navbar-nav > li > a {
-    color: var(--text) !important;
+.modal-footer .btn-success:hover {
+    background: #fff;
+    color: #4a5d23;
 }
 
 .modal-backdrop {
     background-color: rgba(0, 0, 0, 0.4);
+}
+
+/* Crease-pattern preview from the original app: not shown on this page */
+#svgViewer {
+    display: none !important;
 }

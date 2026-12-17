@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Performance — Origami Strain</title>
+    <link rel="stylesheet" href="css/site.css">
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-3S37V84BNX"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-3S37V84BNX');
+    </script>
+</head>
+<body>
+<header class="md-header">
+    <div class="md-grid md-header__inner">
+        <span class="md-header__title">Origami Strain</span>
+        <ul class="md-header__nav">
+            <li><a href="overview.html">Overview</a></li>
+            <li><a href="model.html">Model</a></li>
+            <li><a href="solver.html">Solver</a></li>
+            <li><a href="strain.html">Strain</a></li>
+            <li><a href="performance.html" aria-current="page">Performance</a></li>
+            <li><a href="limitations.html">Limitations</a></li>
+        </ul>
+        <a class="md-header__sim" href="index.html">Simulator</a>
+    </div>
+</header>
+<div class="md-container">
+    <div class="md-grid md-main">
+        <aside class="md-sidebar">
+            <nav class="md-toc">
+                <a class="md-toc__title" href="#">Performance</a>
+                <ul>
+                <li><a href="#scaling-with-mesh-size">Scaling with mesh size</a></li>
+                <li><a href="#comparison-with-implicit-solvers">Comparison with implicit solvers</a></li>
+                <li><a href="#dynamics">Dynamics</a></li>
+                <li><a href="#interaction">Interaction</a></li>
+                </ul>
+            </nav>
+        </aside>
+        <article class="md-content">
+<h1>Performance</h1>
+    <p class="lead">Since every node is updated independently, the cost of a simulation step depends on how many nodes the GPU can process at once.</p>
+
+    <h2 id="scaling-with-mesh-size">Scaling with mesh size</h2>
+    <p>Benchmarks use square Miura-ori tessellations of increasing size, measuring simulation speed without rendering, in Chrome on two GPUs: an integrated Intel Iris Graphics 6100 (300 MHz clock), and two SLI-linked NVIDIA GeForce GTX 980s (4,096 cores combined, 1.1 GHz clock).</p>
+    <ul>
+        <li>While the number of nodes is smaller than the number of GPU cores, the time per step stays roughly constant, because every node gets its own core.</li>
+        <li>Beyond that point, time per step grows roughly linearly with the number of nodes, as the GPU queues threads and runs them in batches.</li>
+        <li>Linear fits to time per step against node count have slopes of about 0.00058 ms and 0.000046 ms per node on the two GPUs, with large meshes of up to about 120,000 nodes still taking only tens of milliseconds per step.</li>
+        <li>A mesh of 2,374 nodes runs in real time.</li>
+    </ul>
+    <figure class="fig fig-narrow">
+<svg viewBox="0 0 560 270" role="img" aria-label="Schematic of time per step against mesh size">
+<line x1="70" y1="220" x2="530" y2="220" stroke="#9aa08c"/><line x1="70" y1="30" x2="70" y2="220" stroke="#9aa08c"/>
+<path d="M 70 190 L 250 190 L 520 50" fill="none" stroke="#4a5d23" stroke-width="2.5"/>
+<line x1="250" y1="40" x2="250" y2="220" stroke="#1d2114" stroke-dasharray="4 4"/>
+<text x="256" y="48" class="t-s">nodes = GPU cores</text>
+<text x="160" y="180" text-anchor="middle" class="t-s">≈ constant</text>
+<text x="350" y="112" text-anchor="end" class="t-s">≈ linear in nodes</text>
+<text x="300" y="250" text-anchor="middle" class="t-s">Number of nodes in mesh</text>
+<text x="24" y="125" text-anchor="middle" class="t-s" transform="rotate(-90 24 125)">Time per step</text>
+<text x="530" y="20" text-anchor="end" class="t-xs" fill="#7a806a">Schematic, not measured data</text>
+</svg>
+<figcaption>How time per step scales (schematic). While every node has its own GPU core, a step takes about the same time; beyond that, the GPU runs threads in batches and time grows linearly.</figcaption>
+</figure>
+
+    <h2 id="comparison-with-implicit-solvers">Comparison with implicit solvers</h2>
+    <p>The method was compared with two established solvers that implicitly solve for small displacements of a triangulated mesh on the CPU: Freeform Origami (Tachi 2010) and MERLIN (Liu &amp; Paulino 2017).</p>
+    <p>Each MERLIN iteration builds a global stiffness matrix and solves a system relating residual force to internal and applied forces, using the modified generalized displacement control method. Freeform Origami timings were read from its FPS display with face, edge and vertex rendering and collision detection turned off; each of its rendering cycles contains many conjugate-gradient iterations, which should be kept in mind when comparing.</p>
+    <table>
+        <thead><tr><th></th><th>This method</th><th>MERLIN</th></tr></thead>
+        <tbody>
+            <tr><td>Work per step</td><td>Small; parallel on GPU</td><td>About 1000&times; longer per step</td></tr>
+            <tr><td>Step size</td><td>Small (limited by stiffness)</td><td>Large, stable at stiff settings</td></tr>
+            <tr><td>10 &times; 10 cell Miura-ori, stiff material</td><td>~150,000 steps</td><td>~500 steps</td></tr>
+            <tr><td colspan="3">10 &times; 10 cells = 121 nodes; stiff settings: <i>k</i><sub>fold</sub> = 0.1, <i>k</i><sub>facet</sub> = 10,000, <i>EA</i> = 100,000.</td></tr>
+        </tbody>
+    </table>
+    <p>The explicit method is therefore fastest for soft, compliant settings and interactive use, while implicit solvers are better suited to very stiff materials.</p>
+    <figure class="fig fig-narrow">
+<svg viewBox="0 0 660 150" role="img" aria-label="Steps needed to fold a 10 by 10 Miura-ori at stiff settings">
+<line x1="230" y1="20" x2="230" y2="112" stroke="#9aa08c"/><line x1="230.0" y1="20" x2="230.0" y2="112" stroke="#e1e5d6"/><text x="230.0" y="130" text-anchor="middle" class="t-xs">100</text><line x1="312.5" y1="20" x2="312.5" y2="112" stroke="#e1e5d6"/><text x="312.5" y="130" text-anchor="middle" class="t-xs">1,000</text><line x1="395.0" y1="20" x2="395.0" y2="112" stroke="#e1e5d6"/><text x="395.0" y="130" text-anchor="middle" class="t-xs">10,000</text><line x1="477.5" y1="20" x2="477.5" y2="112" stroke="#e1e5d6"/><text x="477.5" y="130" text-anchor="middle" class="t-xs">100,000</text><line x1="560.0" y1="20" x2="560.0" y2="112" stroke="#e1e5d6"/><text x="560.0" y="130" text-anchor="middle" class="t-xs">1,000,000</text><text x="220" y="51" text-anchor="end" class="t-s">MERLIN (implicit, CPU)</text><g class="bar"><title>MERLIN (implicit, CPU): about 500 steps</title><rect x="230" y="36" width="57.7" height="22" rx="0" fill="#4a5d23"/><rect x="283.7" y="36" width="4" height="22" rx="2" fill="#4a5d23"/></g><text x="295.7" y="52" class="t-s">≈ 500</text><text x="220" y="91" text-anchor="end" class="t-s">This method (explicit, GPU)</text><g class="bar"><title>This method (explicit, GPU): about 150,000 steps</title><rect x="230" y="76" width="262.0" height="22" rx="0" fill="#4a5d23"/><rect x="488.0" y="76" width="4" height="22" rx="2" fill="#4a5d23"/></g><text x="500.0" y="92" class="t-s">≈ 150,000</text>
+<text x="395.0" y="148" text-anchor="middle" class="t-xs">Steps to reach the folded state (log scale)</text></svg>
+<figcaption>Steps needed to fold a 10 × 10 cell Miura-ori (121 nodes) at stiff settings (k<sub>fold</sub> = 0.1, k<sub>facet</sub> = 10,000, EA = 100,000). Each MERLIN step costs about 1,000 times more, but it needs far fewer of them. Hover a bar for its value.</figcaption>
+</figure>
+    <p>Rigid solvers such as Freeform Origami capture the sequential folding of a simple vertex more faithfully, since they minimize geometric error at every step. But that rigidity also stops them from folding patterns that are not rigidly foldable, such as the traditional crane. The compliant method can fold the crane (with some self-intersection), though it fails the same way if axial and face stiffness are raised too far (for example <i>EA</i> = 50 with <i>k</i><sub>face</sub> = 3). Freeform Origami cannot fold the crane even with collision detection and planar constraints turned off. Conversely, compliance in the axial and face constraints means this method slightly deforms a simple vertex while trying to fold all its creases at once.</p>
+
+    <h2 id="dynamics">Dynamics</h2>
+    <p>Implicit methods are quasi-static: they jump between equilibrium states. The explicit solver&rsquo;s intermediate steps show the motion of the structure itself, so it can produce plausible folding animations, even though mass and damping are not modeled realistically.</p>
+
+    <h2 id="interaction">Interaction</h2>
+    <p>Users can interact with the model by changing its boundary conditions in real time, for example pushing a bistable pleat from one stable state to the other. Through the WebVR API, the original app also runs on HTC Vive and Oculus headsets and controllers, letting users manipulate the model with both hands in an immersive 3D view (for example a Huffman waterbomb) and pull on the mesh while watching strain update live. Future work aims to close the loop between design and simulation, so the folded form can be edited directly.</p>
+        </article>
+    </div>
+</div>
+</body>
+</html>

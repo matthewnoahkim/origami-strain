@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Limitations — Origami Strain</title>
+    <link rel="stylesheet" href="css/site.css">
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-3S37V84BNX"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-3S37V84BNX');
+    </script>
+</head>
+<body>
+<header class="md-header">
+    <div class="md-grid md-header__inner">
+        <span class="md-header__title">Origami Strain</span>
+        <ul class="md-header__nav">
+            <li><a href="overview.html">Overview</a></li>
+            <li><a href="model.html">Model</a></li>
+            <li><a href="solver.html">Solver</a></li>
+            <li><a href="strain.html">Strain</a></li>
+            <li><a href="performance.html">Performance</a></li>
+            <li><a href="limitations.html" aria-current="page">Limitations</a></li>
+        </ul>
+        <a class="md-header__sim" href="index.html">Simulator</a>
+    </div>
+</header>
+<div class="md-container">
+    <div class="md-grid md-main">
+        <aside class="md-sidebar">
+            <nav class="md-toc">
+                <a class="md-toc__title" href="#">Limitations</a>
+                <ul>
+                <li><a href="#accuracy-versus-speed">Accuracy versus speed</a></li>
+                <li><a href="#sensitivity-to-meshing">Sensitivity to meshing</a></li>
+                <li><a href="#thin-triangles">Thin triangles</a></li>
+                <li><a href="#target-fold-angles">Target fold angles</a></li>
+                <li><a href="#simplified-physics">Simplified physics</a></li>
+                <li><a href="#future-directions">Future directions</a></li>
+                <li><a href="#references">References</a></li>
+                </ul>
+            </nav>
+        </aside>
+        <article class="md-content">
+<h1>Limitations</h1>
+
+    <h2 id="accuracy-versus-speed">Accuracy versus speed</h2>
+    <p>The time-step limit (see <a href="solver.html">Solver</a>, equations 5 and 6) ties accuracy to speed: stiffer constraints give more accurate geometry but force a smaller time step. Implicit methods avoid this by taking large steps with stiff constraints, at a much higher cost per step. In this simulator the stiffness can be raised once the model is near its final shape, so early steps are not wasted.</p>
+
+    <h2 id="sensitivity-to-meshing">Sensitivity to meshing</h2>
+    <p>Like other bar-and-hinge models, results depend on how the pattern is triangulated. A polygonal face can usually be split into triangles in more than one way, and each choice bends differently. When a particular bending mode is wanted, for example along the rule lines of a curved-crease pattern, facet creases can be defined by hand before importing.</p>
+
+    <h2 id="thin-triangles">Thin triangles</h2>
+    <p>High-aspect-ratio triangles can deform so much that their normal flips direction, which destabilizes the simulation. This is not unique to the method, but the compliant constraints can make it worse. Careful facet creases, or higher axial and face stiffness relative to fold stiffness, reduce the problem.</p>
+    <figure class="fig fig-narrow">
+<svg viewBox="0 0 640 200" role="img" aria-label="Thin triangle flipping its normal"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2114"/></marker>
+  <marker id="ahm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4a5d23"/></marker>
+</defs>
+<polygon points="30,150 230,150 130,120" fill="#eef1e5" stroke="#1d2114" stroke-width="1.5"/>
+<line x1="130" y1="136" x2="130" y2="66" stroke="#4a5d23" stroke-width="2" marker-end="url(#ahm)"/><text x="140" y="74" class="t-m" fill="#4a5d23">n</text>
+<text x="130" y="182" text-anchor="middle" class="t-s">Thin triangle</text>
+<line x1="250" y1="140" x2="300" y2="140" stroke="#1d2114" stroke-width="1.5" marker-end="url(#ah)"/>
+<polygon points="320,150 520,150 420,158" fill="#f6dcd8" stroke="#b03a2e" stroke-width="1.5"/>
+<line x1="420" y1="152" x2="420" y2="196" stroke="#b03a2e" stroke-width="2" marker-end="url(#ah)"/><text x="430" y="192" class="t-m" fill="#b03a2e">n</text>
+<text x="420" y="120" text-anchor="middle" class="t-s">Middle node pushed past the base:</text>
+<text x="420" y="138" text-anchor="middle" class="t-s">the normal flips and the solver destabilizes</text>
+</svg>
+<figcaption>A high-aspect-ratio triangle can be squashed so far that its normal, the cross product of two edges, points the other way.</figcaption>
+</figure>
+
+    <h2 id="target-fold-angles">Target fold angles</h2>
+    <p>Every crease needs a target fold angle as input. Wrong targets distort the final shape, though this can usually be spotted as a high-strain region in the <a href="strain.html">strain map</a>.</p>
+
+    <h2 id="simplified-physics">Simplified physics</h2>
+    <ul>
+        <li>Every node has unit mass, so dynamics are plausible rather than physically accurate.</li>
+        <li>Damping acts between neighboring nodes rather than on each constraint.</li>
+        <li>Stiffness values are relative and not calibrated to a real material.</li>
+        <li>There is no collision detection, so parts of the model can pass through each other.</li>
+    </ul>
+
+    <h2 id="future-directions">Future directions</h2>
+    <p>Promising next steps include applying GPU parallelization to implicit bar-and-hinge formulations, so stiffer structures can be modeled efficiently, and possibly running full finite-element analysis in real time. Other directions include collision detection, adaptive time stepping, more robust triangulation and a built-in design interface.</p>
+
+    <h2 id="references">References</h2>
+    <ul class="refs">
+        <li>M. A. Ablat, A. Qattawi. &ldquo;Finite Element Analysis of Origami-Based Sheet Metal Folding Process.&rdquo; <i>Journal of Engineering Materials and Technology</i> 140 (2018).</li>
+        <li>E. D. Demaine, T. Tachi. &ldquo;Origamizer: A Practical Algorithm for Folding Any Polyhedron.&rdquo; <i>33rd International Symposium on Computational Geometry</i> (2017).</li>
+        <li>E. D. Demaine, J. S. Ku, R. J. Lang. &ldquo;A New File Standard to Represent Folded Structures.&rdquo; <i>26th Fall Workshop on Computational Geometry</i>, 2016.</li>
+        <li>E. T. Filipov, K. Liu, T. Tachi, M. Schenk, G. H. Paulino. &ldquo;Bar and hinge models for scalable analysis of origami.&rdquo; <i>International Journal of Solids and Structures</i> 124 (2017).</li>
+        <li>A. Ghassaei, E. D. Demaine, N. Gershenfeld. <i>Origami Simulator</i>. <a href="https://github.com/amandaghassaei/OrigamiSimulator">github.com/amandaghassaei/OrigamiSimulator</a></li>
+        <li>J. Hiller, H. Lipson. &ldquo;Dynamic Simulation of Soft Multimaterial 3D-Printed Objects.&rdquo; <i>Soft Robotics</i> 1:1 (2014).</li>
+        <li>R. J. Lang. &ldquo;A Computational Algorithm for Origami Design.&rdquo; <i>12th Annual Symposium on Computational Geometry</i> (1996).</li>
+        <li>K. Liu, G. H. Paulino. &ldquo;MERLIN: A MATLAB implementation to capture highly nonlinear behavior of non-rigid origami.&rdquo; <i>Proceedings of the IASS Annual Symposium</i> (2016).</li>
+        <li>K. Liu, G. H. Paulino. &ldquo;Nonlinear mechanics of non-rigid origami: an efficient computational approach.&rdquo; <i>Proceedings of the Royal Society A</i> (2017).</li>
+        <li>E. A. Peraza Hernandez, D. J. Hartl, E. Akleman, D. C. Lagoudas. &ldquo;Modeling and analysis of origami structures with smooth folds.&rdquo; <i>Computer-Aided Design</i> 78 (2016).</li>
+        <li>K. Saito, S. Pellegrino, T. Nojima. &ldquo;Manufacture of Arbitrary Cross-Section Composite Honeycomb Cores Based on Origami Techniques.&rdquo; <i>Journal of Mechanical Design</i> 136 (2014).</li>
+        <li>M. Schenk, S. D. Guest. &ldquo;Origami Folding: A Structural Engineering Approach.&rdquo; <i>Origami<sup>5</sup></i>, CRC Press, 2011.</li>
+        <li>M. Schenk, S. D. Guest, G. J. McShane. &ldquo;Novel stacked folded cores for blast-resistant sandwich beams.&rdquo; <i>International Journal of Solids and Structures</i> 51 (2014).</li>
+        <li>T. Tachi. &ldquo;Simulation of Rigid Origami.&rdquo; <i>Origami<sup>4</sup></i>, 2006.</li>
+        <li>T. Tachi. &ldquo;Freeform Variations of Origami.&rdquo; <i>Journal for Geometry and Graphics</i> 14:2 (2010).</li>
+        <li>T. Tachi. &ldquo;Interactive Form-Finding of Elastic Origami.&rdquo; <i>Proceedings of the IASS Symposium</i> (2013).</li>
+        <li>C. Tang, P. Bo, J. Wallner, H. Pottmann. &ldquo;Interactive Design of Developable Surfaces.&rdquo; <i>ACM Transactions on Graphics</i> 35:2 (2016).</li>
+    </ul>
+        </article>
+    </div>
+</div>
+</body>
+</html>

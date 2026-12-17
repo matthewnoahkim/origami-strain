@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Model — Origami Strain</title>
+    <link rel="stylesheet" href="css/site.css">
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-3S37V84BNX"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-3S37V84BNX');
+    </script>
+</head>
+<body>
+<header class="md-header">
+    <div class="md-grid md-header__inner">
+        <span class="md-header__title">Origami Strain</span>
+        <ul class="md-header__nav">
+            <li><a href="overview.html">Overview</a></li>
+            <li><a href="model.html" aria-current="page">Model</a></li>
+            <li><a href="solver.html">Solver</a></li>
+            <li><a href="strain.html">Strain</a></li>
+            <li><a href="performance.html">Performance</a></li>
+            <li><a href="limitations.html">Limitations</a></li>
+        </ul>
+        <a class="md-header__sim" href="index.html">Simulator</a>
+    </div>
+</header>
+<div class="md-container">
+    <div class="md-grid md-main">
+        <aside class="md-sidebar">
+            <nav class="md-toc">
+                <a class="md-toc__title" href="#">Model</a>
+                <ul>
+                <li><a href="#meshing">Meshing</a></li>
+                <li><a href="#axial-constraints">Axial constraints</a></li>
+                <li><a href="#crease-constraints">Crease constraints</a></li>
+                <li><a href="#face-constraints">Face constraints</a></li>
+                </ul>
+            </nav>
+        </aside>
+        <article class="md-content">
+<h1>Model</h1>
+    <p class="lead">The crease pattern is converted into a triangulated mesh, and every edge, crease and triangle is treated as a linear-elastic spring. The folded shape is wherever those springs balance.</p>
+    <p>This is a <em>bar-and-hinge</em> model, an established abstraction for origami mechanics that is simple enough to compute quickly but still captures out-of-plane bending and in-plane shearing of the regions between creases. Its formulation builds on Schenk &amp; Guest (2011) and Tachi (2010).</p>
+
+    <h2 id="meshing">Meshing</h2>
+    <p>Any face of the crease pattern with more than three sides is split into triangles by adding extra edges. These added edges are called <em>facet creases</em>. Unlike mountain and valley creases, they are not meant to fold: elastic constraints push them to stay flat. Triangulation can be automatic, or facet creases can be drawn by hand to control how a face bends.</p>
+    <figure class="fig ">
+<svg viewBox="-34 6 800 230" role="img" aria-label="Triangulation of a crease pattern"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2114"/></marker>
+  <marker id="ahm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4a5d23"/></marker>
+</defs>
+<rect x="0" y="20" width="180" height="180" fill="#fff" stroke="#1d2114" stroke-width="2"/><line x1="100" y1="20" x2="100" y2="200" stroke="#2f5fb3" stroke-width="2.5" stroke-dasharray="7 4"/><line x1="0" y1="100" x2="180" y2="100" stroke="#b03a2e" stroke-width="2.5" stroke-dasharray="10 3 2 3"/><circle cx="0" cy="20" r="4" fill="#1d2114"/><circle cx="100" cy="20" r="4" fill="#1d2114"/><circle cx="180" cy="20" r="4" fill="#1d2114"/><circle cx="0" cy="100" r="4" fill="#1d2114"/><circle cx="100" cy="100" r="4" fill="#1d2114"/><circle cx="180" cy="100" r="4" fill="#1d2114"/><circle cx="0" cy="200" r="4" fill="#1d2114"/><circle cx="100" cy="200" r="4" fill="#1d2114"/><circle cx="180" cy="200" r="4" fill="#1d2114"/><text x="90" y="224" text-anchor="middle" class="t-s">Crease pattern: four quadrilateral faces</text>
+<line x1="200" y1="110" x2="262" y2="110" stroke="#1d2114" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="280" y="20" width="180" height="180" fill="#fff" stroke="#1d2114" stroke-width="2"/><line x1="380" y1="20" x2="380" y2="200" stroke="#2f5fb3" stroke-width="2.5" stroke-dasharray="7 4"/><line x1="280" y1="100" x2="460" y2="100" stroke="#b03a2e" stroke-width="2.5" stroke-dasharray="10 3 2 3"/><line x1="280" y1="20" x2="380" y2="100" stroke="#8a9a5b" stroke-width="1.8"/><line x1="380" y1="100" x2="460" y2="200" stroke="#8a9a5b" stroke-width="1.8"/><line x1="460" y1="20" x2="380" y2="100" stroke="#8a9a5b" stroke-width="1.8"/><line x1="380" y1="100" x2="280" y2="200" stroke="#8a9a5b" stroke-width="1.8"/><circle cx="280" cy="20" r="4" fill="#1d2114"/><circle cx="380" cy="20" r="4" fill="#1d2114"/><circle cx="460" cy="20" r="4" fill="#1d2114"/><circle cx="280" cy="100" r="4" fill="#1d2114"/><circle cx="380" cy="100" r="4" fill="#1d2114"/><circle cx="460" cy="100" r="4" fill="#1d2114"/><circle cx="280" cy="200" r="4" fill="#1d2114"/><circle cx="380" cy="200" r="4" fill="#1d2114"/><circle cx="460" cy="200" r="4" fill="#1d2114"/><text x="370" y="224" text-anchor="middle" class="t-s">Triangulated mesh: eight triangles</text>
+<line x1="520" y1="50" x2="560" y2="50" stroke="#b03a2e" stroke-width="2.5" stroke-dasharray="10 3 2 3"/><text x="572" y="55" class="t-s">Mountain crease</text><line x1="520" y1="84" x2="560" y2="84" stroke="#2f5fb3" stroke-width="2.5" stroke-dasharray="7 4"/><text x="572" y="89" class="t-s">Valley crease</text><line x1="520" y1="118" x2="560" y2="118" stroke="#8a9a5b" stroke-width="2.5" stroke-dasharray=""/><text x="572" y="123" class="t-s">Facet crease (added)</text><line x1="520" y1="152" x2="560" y2="152" stroke="#1d2114" stroke-width="2.5" stroke-dasharray=""/><text x="572" y="157" class="t-s">Boundary edge</text><circle cx="540" cy="186" r="4" fill="#1d2114"/><text x="572" y="191" class="t-s">Node</text></svg>
+<figcaption>Each face with more than three sides is split into triangles. The added facet creases are held flat by elastic constraints, while mountain and valley creases are driven to fold.</figcaption>
+</figure>
+    <p>Each edge of the resulting mesh becomes a beam in a pin-jointed truss, connected at nodes (the vertices). Three kinds of constraint act on this truss.</p>
+
+    <h2 id="axial-constraints">Axial constraints</h2>
+    <p>Axial constraints stop the sheet from stretching or compressing. Each beam acts as a spring along its own axis, obeying Hooke&rsquo;s law:</p>
+    <figure class="fig fig-narrow">
+<svg viewBox="0 0 520 150" role="img" aria-label="Axial constraint"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2114"/></marker>
+  <marker id="ahm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4a5d23"/></marker>
+</defs>
+<path d="M 110 70 L 170 70 L 180 54 L 200 86 L 220 54 L 240 86 L 260 54 L 280 86 L 300 54 L 310 70 L 380 70" fill="none" stroke="#4a5d23" stroke-width="2.5"/>
+<circle cx="100" cy="70" r="11" fill="#fff" stroke="#1d2114" stroke-width="2"/><text x="100" y="75" text-anchor="middle" class="t-b">1</text>
+<circle cx="390" cy="70" r="11" fill="#fff" stroke="#1d2114" stroke-width="2"/><text x="390" y="75" text-anchor="middle" class="t-b">2</text>
+<line x1="100" y1="112" x2="390" y2="112" stroke="#1d2114" stroke-width="1.2" marker-start="url(#ah)" marker-end="url(#ah)"/>
+<text x="245" y="132" text-anchor="middle" class="t-m">l  (current length; original length l₀)</text>
+<line x1="410" y1="70" x2="480" y2="70" stroke="#4a5d23" stroke-width="2" marker-end="url(#ahm)"/>
+<text x="446" y="56" text-anchor="middle" class="t-m" fill="#4a5d23">l̂₁₂</text>
+<line x1="80" y1="70" x2="30" y2="70" stroke="#1d2114" stroke-width="2" marker-end="url(#ah)"/>
+<text x="30" y="56" class="t-s">pulled in if stretched</text>
+</svg>
+<figcaption>Each mesh edge is a linear spring between two nodes. Stretching it (l &gt; l₀) pulls the nodes together along the unit vector l̂₁₂; compressing it pushes them apart.</figcaption>
+</figure>
+    <div class="eq"><math display="block"><mrow><msub><mi>F</mi><mi>l</mi></msub><mo>=</mo><mo>−</mo><msub><mi>k</mi><mtext>axial</mtext></msub><mo>(</mo><mi>l</mi><mo>−</mo><msub><mi>l</mi><mn>0</mn></msub><mo>)</mo></mrow></math><span class="num">(1)</span></div>
+    <p>where <i>l</i> is the beam&rsquo;s current length and <i>l</i><sub>0</sub> its original length. To apply this as a 3D force on the nodes, it is multiplied by the gradient of the length with respect to node position:</p>
+    <div class="eq"><math display="block"><mrow><msub><mi mathvariant="normal" style="font-weight:bold">F</mi><mtext>axial</mtext></msub><mo>=</mo><mo>−</mo><msub><mi>k</mi><mtext>axial</mtext></msub><mo>(</mo><mi>l</mi><mo>−</mo><msub><mi>l</mi><mn>0</mn></msub><mo>)</mo><mfrac><mrow><mi>∂</mi><mi>l</mi></mrow><mrow><mi>∂</mi><mi mathvariant="normal" style="font-weight:bold">p</mi></mrow></mfrac></mrow></math><span class="num">(2)</span></div>
+    <div class="eq"><math display="block"><mrow><mfrac><mrow><mi>∂</mi><mi>l</mi></mrow><mrow><mi>∂</mi><msub><mi mathvariant="normal" style="font-weight:bold">p</mi><mn>1</mn></msub></mrow></mfrac><mo>=</mo><mo>−</mo><msub><mover><mi mathvariant="normal" style="font-weight:bold">l</mi><mo>^</mo></mover><mn>12</mn></msub><mo>,</mo><mspace width='2em'/><mfrac><mrow><mi>∂</mi><mi>l</mi></mrow><mrow><mi>∂</mi><msub><mi mathvariant="normal" style="font-weight:bold">p</mi><mn>2</mn></msub></mrow></mfrac><mo>=</mo><msub><mover><mi mathvariant="normal" style="font-weight:bold">l</mi><mo>^</mo></mover><mn>12</mn></msub></mrow></math><span class="num">(3)</span></div>
+    <p>Here <b>l&#770;</b><sub>12</sub> is the unit vector from node 1 to node 2. The axial stiffness of each beam is set from a single constant <i>EA</i> (Young&rsquo;s modulus times cross-sectional area) divided by its original length:</p>
+    <div class="eq"><math display="block"><mrow><msub><mi>k</mi><mtext>axial</mtext></msub><mo>=</mo><mfrac><mrow><mrow><mi>E</mi><mi>A</mi></mrow></mrow><mrow><msub><mi>l</mi><mn>0</mn></msub></mrow></mfrac></mrow></math><span class="num">(4)</span></div>
+    <p>Only the relative stiffness of the different constraints matters here; the values are not calibrated to a specific material.</p>
+
+    <h2 id="crease-constraints">Crease constraints</h2>
+    <p>Axial constraints alone describe a floppy linkage of free joints. Crease constraints drive the folding. The <em>fold angle</em> &theta; of a crease is the supplement of the dihedral angle between the two triangles that share it. Each crease is a torsional spring pulling &theta; toward a target angle:</p>
+    <figure class="fig ">
+<svg viewBox="0 0 760 270" role="img" aria-label="Crease constraint"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2114"/></marker>
+  <marker id="ahm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4a5d23"/></marker>
+</defs>
+<polygon points="60.0,150.0 220.0,230.0 250.0,40.0" fill="#eef1e5" stroke="#1d2114" stroke-width="1.5"/>
+<polygon points="400.0,110.0 220.0,230.0 250.0,40.0" fill="#e2e8d3" stroke="#1d2114" stroke-width="1.5"/>
+<line x1="220" y1="230" x2="250" y2="40" stroke="#2f5fb3" stroke-width="3" stroke-dasharray="7 4"/>
+<line x1="60" y1="150" x2="228.4" y2="176.6" stroke="#4a5d23" stroke-width="1.5" stroke-dasharray="3 3"/>
+<line x1="400" y1="110" x2="242.9" y2="85.2" stroke="#4a5d23" stroke-width="1.5" stroke-dasharray="3 3"/>
+<text x="140" y="155" class="t-m" fill="#4a5d23">h₁</text>
+<text x="321" y="90" class="t-m" fill="#4a5d23">h₂</text>
+<text x="120" y="190" class="t-m">n₁ ⊙</text><text x="330" y="160" class="t-m">n₂ ⊙</text>
+<text x="168" y="208" class="t-xs">α₃,₁₄</text><text x="236" y="204" class="t-xs">α₃,₄₂</text>
+<text x="200" y="74" class="t-xs">α₄,₃₁</text><text x="264" y="70" class="t-xs">α₄,₂₃</text>
+<circle cx="60" cy="150" r="11" fill="#fff" stroke="#1d2114" stroke-width="2"/><text x="60" y="155" text-anchor="middle" class="t-b">1</text><circle cx="400" cy="110" r="11" fill="#fff" stroke="#1d2114" stroke-width="2"/><text x="400" y="115" text-anchor="middle" class="t-b">2</text><circle cx="220" cy="230" r="11" fill="#fff" stroke="#1d2114" stroke-width="2"/><text x="220" y="235" text-anchor="middle" class="t-b">3</text><circle cx="250" cy="40" r="11" fill="#fff" stroke="#1d2114" stroke-width="2"/><text x="250" y="45" text-anchor="middle" class="t-b">4</text>
+<g transform="translate(520,0)">
+<text x="110" y="34" text-anchor="middle" class="t-b">Side view along the crease</text>
+<line x1="30" y1="200" x2="110" y2="150" stroke="#1d2114" stroke-width="3"/>
+<line x1="110" y1="150" x2="200" y2="90" stroke="#1d2114" stroke-width="3" stroke-dasharray="5 4" opacity="0.35"/>
+<line x1="110" y1="150" x2="190" y2="200" stroke="#1d2114" stroke-width="3"/>
+<path d="M 160.9 116.1 A 61 61 0 0 1 161.7 182.4" fill="none" stroke="#2f5fb3" stroke-width="2" marker-end="url(#ah)"/>
+<text x="176" y="156" class="t-m" fill="#2f5fb3">θ</text>
+<circle cx="110" cy="150" r="5" fill="#2f5fb3"/>
+<text x="110" y="232" text-anchor="middle" class="t-s">θ = fold angle (0 when flat)</text>
+</g></svg>
+<figcaption>A crease shared by two triangles. Nodes 3 and 4 lie on the crease; nodes 1 and 2 are the outer tips, at lever arms h₁ and h₂. The fold angle θ is how far the second face has rotated away from flat; the spring drives it toward θ<sub>target</sub>.</figcaption>
+</figure>
+    <div class="eq"><math display="block"><mrow><msub><mi mathvariant="normal" style="font-weight:bold">F</mi><mtext>crease</mtext></msub><mo>=</mo><mo>−</mo><msub><mi>k</mi><mtext>crease</mtext></msub><mo>(</mo><mi>θ</mi><mo>−</mo><msub><mi>θ</mi><mtext>target</mtext></msub><mo>)</mo><mfrac><mrow><mi>∂</mi><mi>θ</mi></mrow><mrow><mi>∂</mi><mi mathvariant="normal" style="font-weight:bold">p</mi></mrow></mfrac></mrow></math><span class="num">(5)</span></div>
+    <p>The crease stiffness depends on the crease type and is scaled by the crease&rsquo;s length:</p>
+    <div class="eq"><math display="block"><mrow><msub><mi>k</mi><mtext>crease</mtext></msub><mo>=</mo><mrow><mo>{</mo><mtable><mtr><mtd style="text-align:left"><mrow><msub><mi>l</mi><mn>0</mn></msub><msub><mi>k</mi><mtext>fold</mtext></msub></mrow></mtd><mtd style="text-align:left;padding-left:1em"><mtext>mountain or valley crease</mtext></mtd></mtr><mtr><mtd style="text-align:left"><mrow><msub><mi>l</mi><mn>0</mn></msub><msub><mi>k</mi><mtext>facet</mtext></msub></mrow></mtd><mtd style="text-align:left;padding-left:1em"><mtext>facet crease</mtext></mtd></mtr><mtr><mtd style="text-align:left"><mn>0</mn></mtd><mtd style="text-align:left;padding-left:1em"><mtext>boundary edge or undriven crease</mtext></mtd></mtr></mtable></mrow></mrow></math><span class="num">(6)</span></div>
+    <p>The target angle is negative for mountain creases, positive for valley creases and zero for facet creases, which keeps them flat. The magnitude for mountain and valley creases is set by the fold slider.</p>
+    <p>Each crease pushes on four nodes: the two at the ends of the crease and the two opposite tips of its neighboring triangles. For the tips (nodes 1 and 2):</p>
+    <div class="eq"><math display="block"><mrow><mfrac><mrow><mi>∂</mi><mi>θ</mi></mrow><mrow><mi>∂</mi><msub><mi mathvariant="normal" style="font-weight:bold">p</mi><mn>1</mn></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><msub><mi mathvariant="normal" style="font-weight:bold">n</mi><mn>1</mn></msub></mrow><mrow><msub><mi>h</mi><mn>1</mn></msub></mrow></mfrac><mo>,</mo><mspace width='2em'/><mfrac><mrow><mi>∂</mi><mi>θ</mi></mrow><mrow><mi>∂</mi><msub><mi mathvariant="normal" style="font-weight:bold">p</mi><mn>2</mn></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><msub><mi mathvariant="normal" style="font-weight:bold">n</mi><mn>2</mn></msub></mrow><mrow><msub><mi>h</mi><mn>2</mn></msub></mrow></mfrac></mrow></math><span class="num">(7)</span></div>
+    <p>and for the two crease-end nodes (3 and 4):</p>
+    <div class="eq"><math display="block"><mrow><mfrac><mrow><mi>∂</mi><mi>θ</mi></mrow><mrow><mi>∂</mi><msub><mi mathvariant="normal" style="font-weight:bold">p</mi><mn>3</mn></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><mrow><mo>−</mo><mrow><mi>cot</mi><mo>&#8289;</mo><msub><mi>α</mi><mrow><mn>4</mn><mo>,</mo><mn>31</mn></mrow></msub></mrow></mrow></mrow><mrow><mrow><mrow><mi>cot</mi><mo>&#8289;</mo><msub><mi>α</mi><mrow><mn>3</mn><mo>,</mo><mn>14</mn></mrow></msub></mrow><mo>+</mo><mrow><mi>cot</mi><mo>&#8289;</mo><msub><mi>α</mi><mrow><mn>4</mn><mo>,</mo><mn>31</mn></mrow></msub></mrow></mrow></mrow></mfrac><mfrac><mrow><msub><mi mathvariant="normal" style="font-weight:bold">n</mi><mn>1</mn></msub></mrow><mrow><msub><mi>h</mi><mn>1</mn></msub></mrow></mfrac><mo>+</mo><mfrac><mrow><mrow><mo>−</mo><mrow><mi>cot</mi><mo>&#8289;</mo><msub><mi>α</mi><mrow><mn>4</mn><mo>,</mo><mn>23</mn></mrow></msub></mrow></mrow></mrow><mrow><mrow><mrow><mi>cot</mi><mo>&#8289;</mo><msub><mi>α</mi><mrow><mn>3</mn><mo>,</mo><mn>42</mn></mrow></msub></mrow><mo>+</mo><mrow><mi>cot</mi><mo>&#8289;</mo><msub><mi>α</mi><mrow><mn>4</mn><mo>,</mo><mn>23</mn></mrow></msub></mrow></mrow></mrow></mfrac><mfrac><mrow><msub><mi mathvariant="normal" style="font-weight:bold">n</mi><mn>2</mn></msub></mrow><mrow><msub><mi>h</mi><mn>2</mn></msub></mrow></mfrac></mrow></math><span class="num">(8)</span></div>
+    <div class="eq"><math display="block"><mrow><mfrac><mrow><mi>∂</mi><mi>θ</mi></mrow><mrow><mi>∂</mi><msub><mi mathvariant="normal" style="font-weight:bold">p</mi><mn>4</mn></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><mrow><mo>−</mo><mrow><mi>cot</mi><mo>&#8289;</mo><msub><mi>α</mi><mrow><mn>3</mn><mo>,</mo><mn>14</mn></mrow></msub></mrow></mrow></mrow><mrow><mrow><mrow><mi>cot</mi><mo>&#8289;</mo><msub><mi>α</mi><mrow><mn>3</mn><mo>,</mo><mn>14</mn></mrow></msub></mrow><mo>+</mo><mrow><mi>cot</mi><mo>&#8289;</mo><msub><mi>α</mi><mrow><mn>4</mn><mo>,</mo><mn>31</mn></mrow></msub></mrow></mrow></mrow></mfrac><mfrac><mrow><msub><mi mathvariant="normal" style="font-weight:bold">n</mi><mn>1</mn></msub></mrow><mrow><msub><mi>h</mi><mn>1</mn></msub></mrow></mfrac><mo>+</mo><mfrac><mrow><mrow><mo>−</mo><mrow><mi>cot</mi><mo>&#8289;</mo><msub><mi>α</mi><mrow><mn>3</mn><mo>,</mo><mn>42</mn></mrow></msub></mrow></mrow></mrow><mrow><mrow><mrow><mi>cot</mi><mo>&#8289;</mo><msub><mi>α</mi><mrow><mn>3</mn><mo>,</mo><mn>42</mn></mrow></msub></mrow><mo>+</mo><mrow><mi>cot</mi><mo>&#8289;</mo><msub><mi>α</mi><mrow><mn>4</mn><mo>,</mo><mn>23</mn></mrow></msub></mrow></mrow></mrow></mfrac><mfrac><mrow><msub><mi mathvariant="normal" style="font-weight:bold">n</mi><mn>2</mn></msub></mrow><mrow><msub><mi>h</mi><mn>2</mn></msub></mrow></mfrac></mrow></math><span class="num">(9)</span></div>
+    <p><b>n</b><sub>1</sub> and <b>n</b><sub>2</sub> are the normals of the two triangles, <i>h</i><sub>1</sub> and <i>h</i><sub>2</sub> are the lever arms from the crease out to each tip, and the &alpha; are the triangles&rsquo; interior angles at the crease ends.</p>
+
+    <h2 id="face-constraints">Face constraints</h2>
+    <p>Beams and creases are enough to fold a pattern, but long, thin triangles can shear badly. A pair of axial springs actually pushes back <em>less</em> the more a triangle is flattened, so a third kind of spring is added on every interior angle of every triangle:</p>
+    <figure class="fig fig-narrow">
+<svg viewBox="30 20 600 190" role="img" aria-label="Face constraint">
+<polygon points="60,170 230,40 340,190" fill="#eef1e5" stroke="#1d2114" stroke-width="1.5"/>
+<path d="M 205.2 59 A 32 32 0 0 0 249.5 65.5" fill="none" stroke="#4a5d23" stroke-width="2"/>
+<text x="218" y="92" class="t-m" fill="#4a5d23">α₂,₃₁</text>
+<text x="190" y="150" class="t-m">n ⊙</text>
+<circle cx="60" cy="170" r="11" fill="#fff" stroke="#1d2114" stroke-width="2"/><text x="60" y="175" text-anchor="middle" class="t-b">1</text><circle cx="230" cy="40" r="11" fill="#fff" stroke="#1d2114" stroke-width="2"/><text x="230" y="45" text-anchor="middle" class="t-b">2</text><circle cx="340" cy="190" r="11" fill="#fff" stroke="#1d2114" stroke-width="2"/><text x="340" y="195" text-anchor="middle" class="t-b">3</text>
+<text x="380" y="80" class="t-s">Each interior angle α is held</text>
+<text x="380" y="100" class="t-s">near its flat-pattern value α₀.</text>
+<text x="380" y="130" class="t-s">n is the face normal</text>
+<text x="380" y="150" class="t-s">(⊙ = out of the page).</text>
+</svg>
+<figcaption>Face constraints act on every interior angle of every triangle, resisting shear. Here, the angle at node 2 between nodes 3 and 1.</figcaption>
+</figure>
+    <div class="eq"><math display="block"><mrow><msub><mi mathvariant="normal" style="font-weight:bold">F</mi><mtext>face</mtext></msub><mo>=</mo><mo>−</mo><msub><mi>k</mi><mtext>face</mtext></msub><mo>(</mo><mi>α</mi><mo>−</mo><msub><mi>α</mi><mn>0</mn></msub><mo>)</mo><mfrac><mrow><mi>∂</mi><mi>α</mi></mrow><mrow><mi>∂</mi><mi mathvariant="normal" style="font-weight:bold">p</mi></mrow></mfrac></mrow></math><span class="num">(10)</span></div>
+    <p>where &alpha;<sub>0</sub> is the angle in the flat pattern. Unlike the axial pair, these springs push back harder as the triangle deforms. In practice they make the simulation noticeably more stable across many different crease patterns. For the angle at node 2 between nodes 1 and 3, with face normal <b>n</b>:</p>
+    <div class="eq"><math display="block"><mrow><mfrac><mrow><mi>∂</mi><msub><mi>α</mi><mrow><mn>2</mn><mo>,</mo><mn>31</mn></mrow></msub></mrow><mrow><mi>∂</mi><msub><mi mathvariant="normal" style="font-weight:bold">p</mi><mn>1</mn></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><mrow><mi mathvariant="normal" style="font-weight:bold">n</mi><mo>×</mo><mo>(</mo><msub><mi mathvariant="normal" style="font-weight:bold">p</mi><mn>1</mn></msub><mo>−</mo><msub><mi mathvariant="normal" style="font-weight:bold">p</mi><mn>2</mn></msub><mo>)</mo></mrow></mrow><mrow><msup><mrow><mo>‖</mo><mrow><msub><mi mathvariant="normal" style="font-weight:bold">p</mi><mn>1</mn></msub><mo>−</mo><msub><mi mathvariant="normal" style="font-weight:bold">p</mi><mn>2</mn></msub></mrow><mo>‖</mo></mrow><mn>2</mn></msup></mrow></mfrac></mrow></math><span class="num">(11)</span></div>
+    <div class="eq"><math display="block"><mrow><mfrac><mrow><mi>∂</mi><msub><mi>α</mi><mrow><mn>2</mn><mo>,</mo><mn>31</mn></mrow></msub></mrow><mrow><mi>∂</mi><msub><mi mathvariant="normal" style="font-weight:bold">p</mi><mn>2</mn></msub></mrow></mfrac><mo>=</mo><mo>−</mo><mfrac><mrow><mrow><mi mathvariant="normal" style="font-weight:bold">n</mi><mo>×</mo><mo>(</mo><msub><mi mathvariant="normal" style="font-weight:bold">p</mi><mn>1</mn></msub><mo>−</mo><msub><mi mathvariant="normal" style="font-weight:bold">p</mi><mn>2</mn></msub><mo>)</mo></mrow></mrow><mrow><msup><mrow><mo>‖</mo><mrow><msub><mi mathvariant="normal" style="font-weight:bold">p</mi><mn>1</mn></msub><mo>−</mo><msub><mi mathvariant="normal" style="font-weight:bold">p</mi><mn>2</mn></msub></mrow><mo>‖</mo></mrow><mn>2</mn></msup></mrow></mfrac><mo>+</mo><mfrac><mrow><mrow><mi mathvariant="normal" style="font-weight:bold">n</mi><mo>×</mo><mo>(</mo><msub><mi mathvariant="normal" style="font-weight:bold">p</mi><mn>3</mn></msub><mo>−</mo><msub><mi mathvariant="normal" style="font-weight:bold">p</mi><mn>2</mn></msub><mo>)</mo></mrow></mrow><mrow><msup><mrow><mo>‖</mo><mrow><msub><mi mathvariant="normal" style="font-weight:bold">p</mi><mn>3</mn></msub><mo>−</mo><msub><mi mathvariant="normal" style="font-weight:bold">p</mi><mn>2</mn></msub></mrow><mo>‖</mo></mrow><mn>2</mn></msup></mrow></mfrac></mrow></math><span class="num">(12)</span></div>
+    <div class="eq"><math display="block"><mrow><mfrac><mrow><mi>∂</mi><msub><mi>α</mi><mrow><mn>2</mn><mo>,</mo><mn>31</mn></mrow></msub></mrow><mrow><mi>∂</mi><msub><mi mathvariant="normal" style="font-weight:bold">p</mi><mn>3</mn></msub></mrow></mfrac><mo>=</mo><mo>−</mo><mfrac><mrow><mrow><mi mathvariant="normal" style="font-weight:bold">n</mi><mo>×</mo><mo>(</mo><msub><mi mathvariant="normal" style="font-weight:bold">p</mi><mn>3</mn></msub><mo>−</mo><msub><mi mathvariant="normal" style="font-weight:bold">p</mi><mn>2</mn></msub><mo>)</mo></mrow></mrow><mrow><msup><mrow><mo>‖</mo><mrow><msub><mi mathvariant="normal" style="font-weight:bold">p</mi><mn>3</mn></msub><mo>−</mo><msub><mi mathvariant="normal" style="font-weight:bold">p</mi><mn>2</mn></msub></mrow><mo>‖</mo></mrow><mn>2</mn></msup></mrow></mfrac></mrow></math><span class="num">(13)</span></div>
+        </article>
+    </div>
+</div>
+</body>
+</html>
