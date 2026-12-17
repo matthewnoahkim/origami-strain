@@ -41,6 +41,7 @@
                 <li><a href="#target-fold-angles">Target fold angles</a></li>
                 <li><a href="#simplified-physics">Simplified physics</a></li>
                 <li><a href="#future-directions">Future directions</a></li>
+                <li><a href="#takeaways">Takeaways</a></li>
                 <li><a href="#references">References</a></li>
                 </ul>
             </nav>
@@ -86,6 +87,9 @@
 
     <h2 id="future-directions">Future directions</h2>
     <p>Promising next steps include applying GPU parallelization to implicit bar-and-hinge formulations, so stiffer structures can be modeled efficiently, and possibly running full finite-element analysis in real time. Other directions include collision detection, adaptive time stepping, more robust triangulation and a built-in design interface.</p>
+
+    <h2 id="takeaways">Takeaways</h2>
+    <p>Through this project, I learned that discretizing a geometry introduces assumptions about its mechanical behavior. For example, the choice of diagonal when triangulating a quadrilateral influences how the face bends under deformation. This highlighted the importance of distinguishing between strain concentrations resulting from the crease pattern and those introduced by the mesh itself. I also gained an appreciation for the trade-off between computational efficiency and the physical accuracy of a model.</p>
 
     <h2 id="references">References</h2>
     <ul class="refs">
