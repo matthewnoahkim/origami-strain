@@ -21,8 +21,16 @@ function initImporter(globals){
                 globals.url = url;
                 globals.filename = name;
                 globals.extension = extension;
+                var embedded = window.EMBEDDED_FOLDS && window.EMBEDDED_FOLDS[url];
+                if (embedded) {
+                    // Deep copy so repeated loads don't share state with the embedded original.
+                    globals.pattern.setFoldData(JSON.parse(JSON.stringify(embedded)), true);
+                    return;
+                }
                 $.getJSON("assets/" + url, undefined, function (fold) {
                     globals.pattern.setFoldData(fold, true);
+                }).fail(function () {
+                    console.warn("unable to load demo file: assets/" + url);
                 });
         } else {
             console.warn("unknown extension: " + extension);
