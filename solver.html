@@ -23,6 +23,7 @@
             <li><a href="model.html">Model</a></li>
             <li><a href="solver.html" aria-current="page">Solver</a></li>
             <li><a href="strain.html">Strain</a></li>
+            <li><a href="results.html">Results</a></li>
             <li><a href="performance.html">Performance</a></li>
             <li><a href="limitations.html">Limitations</a></li>
         </ul>
@@ -39,6 +40,7 @@
                 <li><a href="#integration">Integration</a></li>
                 <li><a href="#time-step">Time step</a></li>
                 <li><a href="#damping">Damping</a></li>
+                <li><a href="#rigid-body-motion">Rigid bars and rigid-body motion</a></li>
                 <li><a href="#one-simulation-step-on-the-gpu">One simulation step on the GPU</a></li>
                 <li><a href="#parameters">Parameters</a></li>
                 </ul>
@@ -73,6 +75,13 @@
     <div class="eq"><math display="block"><mrow><msub><mi mathvariant="normal" style="font-weight:bold">F</mi><mtext>damping</mtext></msub><mo>=</mo><mi>c</mi><mo>(</mo><msub><mi mathvariant="normal" style="font-weight:bold">v</mi><mtext>neighbor</mtext></msub><mo>−</mo><mi mathvariant="normal" style="font-weight:bold">v</mi><mo>)</mo></mrow></math><span class="num">(7)</span></div>
     <div class="eq"><math display="block"><mrow><mi>c</mi><mo>=</mo><mn>2</mn><mi>ζ</mi><msqrt><mrow><msub><mi>k</mi><mtext>axial</mtext></msub><mi>m</mi></mrow></msqrt></mrow></math><span class="num">(8)</span></div>
     <p>The coefficient depends on the damping ratio &zeta;, the axial stiffness and the nodal mass. The original implementation reports stable behavior for many patterns over a damping ratio range of 0.01 to 0.5. For strain recording, the damping setting also affects how quickly the sheet relaxes between samples.</p>
+
+    <h2 id="rigid-body-motion">Rigid bars and rigid-body motion</h2>
+    <p>A shape that moves is not necessarily deforming. If the whole sheet translates or rotates, every node is displaced, but no bar changes length and no crease changes angle. Displacement alone therefore says little about strain. I calculate strain from bar lengths, which do not change under rigid motion, so translation or rotation of the whole sheet does not appear in the strain map.</p>
+    <p>The simulator&rsquo;s code also includes a rigid solver that handles the bars differently from the dynamic solver. Instead of letting bars stretch slightly, it treats every bar as rigid. Each row of the constraint matrix <b>C</b> corresponds to one bar and contains the gradient of that bar&rsquo;s length with respect to the node positions. The vector <b>F</b> collects the nodal forces from the bars and creases, with the crease targets scaled by the fold percentage <i>p</i> as in the dynamic solver.</p>
+    <div class="eq"><math display="block"><mrow><mi mathvariant="normal" style="font-weight:bold">X</mi><mo>=</mo><mo>(</mo><mi mathvariant="normal" style="font-weight:bold">I</mi><mo>&#8722;</mo><msup><mi mathvariant="normal" style="font-weight:bold">C</mi><mo>+</mo></msup><mi mathvariant="normal" style="font-weight:bold">C</mi><mo>)</mo><mi mathvariant="normal" style="font-weight:bold">F</mi></mrow></math><span class="num">(9)</span></div>
+    <p>The matrix <b>C</b><sup>+</sup><b>C</b> picks out the part of a force that would change some bar&rsquo;s length. Subtracting it leaves the displacement <b>X</b>, which keeps every bar at its original length. The code computes the pseudoinverse <b>C</b><sup>+</sup> by singular value decomposition, as the transpose of the pseudoinverse of <b>C</b><sup>T</sup>.</p>
+    <p>The allowed motions include the folding mechanism itself, but they also include translation and rotation of the whole sheet, because neither changes a bar&rsquo;s length. The projection prevents stretching. It does not, by itself, stop the sheet from moving as a whole. The dynamic solver used for the strain recordings does not drift either: its forces act in equal and opposite pairs within the sheet, so a sheet that starts at rest has no net force to carry it away.</p>
 
     <h2 id="one-simulation-step-on-the-gpu">One simulation step on the GPU</h2>
     <p>Before folding begins, the simulator stores the stiffness and damping coefficients and records which elements share each node. Each time step then consists of five WebGL shader passes.</p>

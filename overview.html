@@ -23,6 +23,7 @@
             <li><a href="model.html">Model</a></li>
             <li><a href="solver.html">Solver</a></li>
             <li><a href="strain.html">Strain</a></li>
+            <li><a href="results.html">Results</a></li>
             <li><a href="performance.html">Performance</a></li>
             <li><a href="limitations.html">Limitations</a></li>
         </ul>
@@ -36,7 +37,11 @@
                 <a class="md-toc__title" href="#">Overview</a>
                 <ul>
                 <li><a href="#motivation">Motivation</a></li>
+                <li><a href="#research-question">Research question</a></li>
+                <li><a href="#related-research">Related research</a></li>
+                <li><a href="#the-miura-ori">The Miura-ori</a></li>
                 <li><a href="#approaches-to-simulating-origami">Approaches to simulating origami</a></li>
+                <li><a href="#trying-finite-elements-first">Trying finite elements first</a></li>
                 <li><a href="#implementation">Implementation</a></li>
                 <li><a href="#examples">Examples</a></li>
                 </ul>
@@ -68,6 +73,27 @@
 <figcaption>From crease pattern to folded shape. The constraint forces and the explicit update repeat every time step until the model settles.</figcaption>
 </figure>
 
+    <h2 id="research-question">Research question</h2>
+    <p>I started with the Miura-ori because it folds into a compact stack but remains structurally rigid when partly folded. My question was whether modifying only a small region of the pattern could change how the entire sheet folds. I wanted the modified region to act as a programmable stiff region. I also did not want to change the material, so the only variable I allowed myself was the crease geometry.</p>
+    <p>My working hypothesis connected three steps:</p>
+    <ol>
+        <li>A local defect in the crease pattern concentrates strain in the surrounding panels.</li>
+        <li>That concentration produces a stiff region in a predictable location.</li>
+        <li>The stiff region controls how the rest of the sheet folds.</li>
+    </ol>
+    <p>I inserted four defects into the regular pattern: a 2 &times; 4 box pleat, a 4 &times; 4 box pleat, a half waterbomb and a full waterbomb. My early reasoning was that a defect that interrupts the normal folding sequence would resist motion and redirect deformation into nearby cells. The strain recording addresses the first step of the hypothesis. The <a href="limitations.html">Limitations</a> page explains why it cannot establish the second step on its own.</p>
+
+    <h2 id="related-research">Related research</h2>
+    <p>The idea of placing defects in a Miura-ori came from Silverberg et al. (2014). They showed that individual cells of a folded Miura-ori sheet can be pushed through into an inverted state, which they called a &ldquo;pop-through&rdquo; defect. The inverted cells changed the stiffness of the sheet without any change to the material, and because the cells could be popped back, the stiffness could be reprogrammed.</p>
+    <p>Two other papers shaped how I thought about the problem. Schenk and Guest (2013) showed that the mechanical properties of Miura-folded sheets can be tuned through their geometric parameters. Waitukaitis et al. (2015) showed that a single four-crease vertex can have more than one stable folded state and combined such vertices into sheets with several stable shapes.</p>
+    <p>My experiment differs from Silverberg&rsquo;s in where the defect comes from. A pop-through defect is a different folded state of the regular crease pattern. My defects are written into the crease pattern itself, so the sheet folds with them from the start.</p>
+
+    <h2 id="the-miura-ori">The Miura-ori</h2>
+    <p>The Miura-ori is a tessellation of identical parallelograms. Its creases form zigzag lines in one direction and straight lines in the other, and four creases meet at every interior vertex. At each vertex, three creases share one assignment and the fourth has the opposite assignment, as Maekawa&rsquo;s theorem requires for a flat-foldable vertex.</p>
+    <p>In the regular pattern, the panels can rotate about the creases without bending. The sheet has a single folding motion: once one fold angle is set, every other fold angle is determined. As a result, the sheet contracts in both in-plane directions at the same time. Pulling on two opposite edges unfolds the whole pattern rather than only the cells near those edges. This makes the Miura-ori auxetic: its in-plane Poisson&rsquo;s ratio is negative, the opposite of most materials, which narrow when stretched.</p>
+    <p>These properties come from the geometry rather than the material, which is why folded sheets like this are described as mechanical metamaterials. Schenk and Guest (2013) showed that the stiffness and Poisson&rsquo;s ratio of Miura-folded sheets can be tuned by changing the dimensions and angles of the parallelograms. My experiment changes the geometry in a different way: instead of altering every cell, it changes a small region and leaves the rest of the pattern regular.</p>
+    <p>This coupling is why I chose the Miura-ori for the experiment. Because every cell follows the same folding path, a region that cannot follow that path has to be accommodated by its neighbors. In a bar-and-hinge model, that accommodation appears as bending of the panels and stretching of the bars, which is what the strain map records.</p>
+
     <h2 id="approaches-to-simulating-origami">Approaches to simulating origami</h2>
     <p>A rigid origami model treats each panel as a rigid surface that rotates about its creases. In a paper model, the panels can also bend between creases. The choice of simulation method affects which of these motions the model can represent.</p>
     <table>
@@ -79,7 +105,12 @@
         </tbody>
     </table>
     <p>Origami Simulator represents the sheet as a network of bars and hinges. Each bar resists changes in length, and each hinge resists rotation away from its assigned angle. The model allows small deviations from these constraints. The resulting changes in bar length provide the strain measurements used here.</p>
-    <p>The <a href="model.html"><b>Model</b></a> page describes how the crease pattern becomes a mesh. <a href="solver.html"><b>Solver</b></a> explains how the simulation updates that mesh, and <a href="strain.html"><b>Strain</b></a> describes how I use those updates to compare designs.</p>
+    <p>The <a href="model.html"><b>Model</b></a> page describes how the crease pattern becomes a mesh. <a href="solver.html"><b>Solver</b></a> explains how the simulation updates that mesh, <a href="strain.html"><b>Strain</b></a> describes how I use those updates to compare designs, and <a href="results.html"><b>Results</b></a> compares the four defects I tested.</p>
+
+    <h2 id="trying-finite-elements-first">Trying finite elements first</h2>
+    <p>I originally planned to run the entire study in ANSYS, a commercial finite element package. I exported each folded state of the crease pattern as an STL file and imported it. The sharp creases created regions that were difficult to mesh, narrow facets produced poor-quality elements, and some imported surfaces were not clean enough to mesh at all. After repairing the geometry with facet-cleanup tools, I could eventually generate a mesh.</p>
+    <p>The larger problem was the fold angle. ANSYS made it difficult to sweep the fold angle as a parameter, so every fold state needed substantial setup of its own. With four defects and many fold angles to compare, that was not practical. ANSYS remained useful for checking whether the geometry could be discretized and for finding where the mesh problems occurred, but I stopped trying to force the whole workflow into it.</p>
+    <p>Looking back, repeatedly adjusting the mesh settings was treating a symptom. The actual problem was that the workflow did not match my question, which was about how strain changes continuously as the sheet folds. A bar-and-hinge simulator folds the sheet continuously by design, so I built the strain recording on one instead. Industry software can be powerful and still be the wrong tool for a specialized geometry.</p>
 
     <h2 id="implementation">Implementation</h2>
     <p>The simulator runs in a browser using WebGL. It uses the FOLD format to store vertex positions, edge connections and crease assignments. It can also read and write SVG files. In an SVG pattern, red and blue lines indicate mountain and valley folds, black lines mark the boundary, green lines indicate cuts and orange lines specify how a panel is subdivided. Line opacity sets the target fold angle.</p>

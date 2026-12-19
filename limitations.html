@@ -23,6 +23,7 @@
             <li><a href="model.html">Model</a></li>
             <li><a href="solver.html">Solver</a></li>
             <li><a href="strain.html">Strain</a></li>
+            <li><a href="results.html">Results</a></li>
             <li><a href="performance.html">Performance</a></li>
             <li><a href="limitations.html" aria-current="page">Limitations</a></li>
         </ul>
@@ -40,6 +41,7 @@
                 <li><a href="#thin-triangles">Thin triangles</a></li>
                 <li><a href="#target-fold-angles">Target fold angles</a></li>
                 <li><a href="#simplified-physics">Simplified physics</a></li>
+                <li><a href="#physical-paper-models">Physical paper models</a></li>
                 <li><a href="#future-directions">Future directions</a></li>
                 <li><a href="#takeaways">Takeaways</a></li>
                 <li><a href="#references">References</a></li>
@@ -83,6 +85,20 @@
     <p>The model assigns equal mass to every node, even when the surrounding triangles represent different areas of paper. It also applies damping between neighboring nodes. These assumptions influence the motion recorded during a continuous fold.</p>
     <p>The stiffness parameters have not been calibrated against a physical sheet. The simulator also permits panels to pass through one another, so a configuration that appears on screen may be inaccessible when folded by hand.</p>
 
+    <h2 id="physical-paper-models">Physical paper models</h2>
+    <p>I folded a paper model of each defect pattern to check the simulation against something I could hold. The models answered questions that the strain map could not answer alone: whether the pattern could actually fold, which direction the sheet warped, roughly how far it could fold and whether snap-through appeared.</p>
+    <table>
+        <thead><tr><th>Defect</th><th>Approximate maximum fold</th></tr></thead>
+        <tbody>
+            <tr><td>4 &times; 4 box pleat</td><td>120&deg;</td></tr>
+            <tr><td>2 &times; 4 box pleat</td><td>140&deg;</td></tr>
+            <tr><td>Full waterbomb</td><td>125&deg;</td></tr>
+            <tr><td>Half waterbomb</td><td>135&deg;</td></tr>
+        </tbody>
+    </table>
+    <p>Defects that resisted folding more strongly generally folded through a smaller range, but peak strain did not fully predict the limit. The 2 &times; 4 box pleat had the second-highest peak strain and still folded the farthest, which suggests the fold limit depends on the defect&rsquo;s geometry and not only on how much strain it produces.</p>
+    <p>The simulation showed where strain was predicted. The paper models showed what the movement actually looked and felt like, and they made some behaviors easier to understand than the contour maps did. Hand folding is not a controlled test, however. Fold sharpness varied from crease to crease, I could not apply force uniformly and the paper accumulated damage as I refolded it. I therefore use the paper models for qualitative checks, such as comparing the warping direction with the one the simulation predicted, and not as measurements of stiffness.</p>
+
     <h2 id="future-directions">Future directions</h2>
     <p>I would first test how sensitive the strain curves are to triangulation and folding speed. For each crease pattern, I would repeat the simulation with alternative facet layouts, then reduce the folding speed while holding the mesh fixed. This would help separate changes associated with the crease pattern from changes introduced by the simulation settings.</p>
     <p>To relate those results to stiffness, I would fold physical samples from the same paper, support them at the same locations and measure the force required to impose a series of displacements. I could then compare the force&ndash;displacement curves with the strain distributions predicted for each pattern.</p>
@@ -106,11 +122,14 @@
         <li>E. A. Peraza Hernandez, D. J. Hartl, E. Akleman, D. C. Lagoudas. &ldquo;Modeling and analysis of origami structures with smooth folds.&rdquo; <i>Computer-Aided Design</i> 78 (2016).</li>
         <li>K. Saito, S. Pellegrino, T. Nojima. &ldquo;Manufacture of Arbitrary Cross-Section Composite Honeycomb Cores Based on Origami Techniques.&rdquo; <i>Journal of Mechanical Design</i> 136 (2014).</li>
         <li>M. Schenk, S. D. Guest. &ldquo;Origami Folding: A Structural Engineering Approach.&rdquo; <i>Origami<sup>5</sup></i>, CRC Press, 2011.</li>
+        <li>M. Schenk, S. D. Guest. &ldquo;Geometry of Miura-folded metamaterials.&rdquo; <i>Proceedings of the National Academy of Sciences</i> 110:9 (2013).</li>
         <li>M. Schenk, S. D. Guest, G. J. McShane. &ldquo;Novel stacked folded cores for blast-resistant sandwich beams.&rdquo; <i>International Journal of Solids and Structures</i> 51 (2014).</li>
         <li>T. Tachi. &ldquo;Simulation of Rigid Origami.&rdquo; <i>Origami<sup>4</sup></i>, 2006.</li>
         <li>T. Tachi. &ldquo;Freeform Variations of Origami.&rdquo; <i>Journal for Geometry and Graphics</i> 14:2 (2010).</li>
         <li>T. Tachi. &ldquo;Interactive Form-Finding of Elastic Origami.&rdquo; <i>Proceedings of the IASS Symposium</i> (2013).</li>
+        <li>J. L. Silverberg, A. A. Evans, L. McLeod, R. C. Hayward, T. Hull, C. D. Santangelo, I. Cohen. &ldquo;Using origami design principles to fold reprogrammable mechanical metamaterials.&rdquo; <i>Science</i> 345:6197 (2014).</li>
         <li>C. Tang, P. Bo, J. Wallner, H. Pottmann. &ldquo;Interactive Design of Developable Surfaces.&rdquo; <i>ACM Transactions on Graphics</i> 35:2 (2016).</li>
+        <li>S. Waitukaitis, R. Menaut, B. G. Chen, M. van Hecke. &ldquo;Origami Multistability: From Single Vertices to Metasheets.&rdquo; <i>Physical Review Letters</i> 114:5 (2015).</li>
     </ul>
         </article>
     </div>

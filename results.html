@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Results — Origami Strain</title>
+    <link rel="stylesheet" href="css/site.css">
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-3S37V84BNX"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-3S37V84BNX');
+    </script>
+</head>
+<body>
+<header class="md-header">
+    <div class="md-grid md-header__inner">
+        <span class="md-header__title">Origami Strain</span>
+        <ul class="md-header__nav">
+            <li><a href="overview.html">Overview</a></li>
+            <li><a href="model.html">Model</a></li>
+            <li><a href="solver.html">Solver</a></li>
+            <li><a href="strain.html">Strain</a></li>
+            <li><a href="results.html" aria-current="page">Results</a></li>
+            <li><a href="performance.html">Performance</a></li>
+            <li><a href="limitations.html">Limitations</a></li>
+        </ul>
+        <a class="md-header__sim" href="index.html">Simulator</a>
+    </div>
+</header>
+<div class="md-container">
+    <div class="md-grid md-main">
+        <aside class="md-sidebar">
+            <nav class="md-toc">
+                <a class="md-toc__title" href="#">Results</a>
+                <ul>
+                <li><a href="#defect-designs">Defect designs</a></li>
+                <li><a href="#flat-foldability">Flat-foldability violations</a></li>
+                <li><a href="#simulation-settings">Simulation settings</a></li>
+                <li><a href="#geometric-accuracy">Geometric accuracy</a></li>
+                <li><a href="#strain-maps">Strain maps</a></li>
+                <li><a href="#strain-curves">Strain curves</a></li>
+                <li><a href="#comparing-the-defects">Comparing the defects</a></li>
+                <li><a href="#findings">Findings</a></li>
+                </ul>
+            </nav>
+        </aside>
+        <article class="md-content">
+<h1>Results</h1>
+    <p class="lead">I inserted four defects into the same Miura-ori sheet and recorded how each one changed the strain as the sheet folded. Every defect changed the folding behavior, but not in the same way. Some stiffened steadily, one snapped through, and the two waterbombs leveled off before either stiffening again or relieving strain.</p>
+
+    <h2 id="defect-designs">Defect designs</h2>
+    <p>Each defect replaces a small group of cells near the center of the 32 &times; 32 grid described on the <a href="strain.html#controlled-conditions">Strain</a> page. I chose two families of defect, each in two sizes:</p>
+    <ul>
+        <li><b>Box pleats</b>, measuring 4 &times; 4 and 2 &times; 4 on the grid.</li>
+        <li><b>Waterbombs</b>, inserted at full size and at half size.</li>
+    </ul>
+    <p>I drew and inspected the crease patterns in Oriedita, an origami crease-pattern editor. I started from a regular Miura-ori tessellation and inserted the defects one at a time. I kept each defect&rsquo;s size tied to the underlying grid so the cases could be compared fairly.</p>
+    <p>Most of the work was checking mountain and valley assignments. A single crease with the wrong direction changed the final folded geometry, and the result could look like a plausible defect. Because the defects were meant to break the usual folding rules, I also had to tell intentional violations apart from accidental drawing errors. The violation markers described in the next section made that possible.</p>
+
+    <h2 id="flat-foldability">Flat-foldability violations</h2>
+    <p>Two theorems describe when a single vertex can fold flat. <b>Maekawa&rsquo;s theorem</b> states that the numbers of mountain and valley creases meeting at the vertex differ by exactly two. <b>Kawasaki&rsquo;s theorem</b> states that the alternating sum of the angles between consecutive creases is zero, so that the angles on either side add up to 180&deg;. Every vertex of the regular Miura-ori satisfies both.</p>
+    <p>The defects deliberately break these conditions at some vertices. A vertex that violates them cannot fold flat without stretching or bending the panels around it. I expected those vertices to be where strain would concentrate. Oriedita marks each violating vertex with a symbol that identifies the type of violation. The key appears with the <a href="#strain-maps">strain maps</a> below.</p>
+    <p>I did not treat a defect as automatically stiffer because it broke more rules. As the results show, the number of violations did not predict the type of response.</p>
+
+    <h2 id="simulation-settings">Simulation settings</h2>
+    <p>I used the same settings for all four runs: the simulator&rsquo;s defaults, listed on the <a href="solver.html#parameters">Solver</a> page. The stiffness values set the relative resistance to each kind of deformation. They are not calibrated to paper.</p>
+    <table>
+        <thead><tr><th>Setting</th><th>Value</th></tr></thead>
+        <tbody>
+            <tr><td>Max strain % (color scale)</td><td>5%</td></tr>
+            <tr><td>Folded state shown in the strain maps</td><td>60%</td></tr>
+            <tr><td>Axial stiffness <i>EA</i></td><td>20</td></tr>
+            <tr><td>Face stiffness <i>k</i><sub>face</sub></td><td>0.2</td></tr>
+            <tr><td>Fold stiffness <i>k</i><sub>fold</sub></td><td>0.7</td></tr>
+            <tr><td>Facet crease stiffness <i>k</i><sub>facet</sub></td><td>0.7</td></tr>
+            <tr><td>Damping ratio &zeta;</td><td>0.45</td></tr>
+            <tr><td>Folding time for the full sweep</td><td>10 seconds</td></tr>
+        </tbody>
+    </table>
+    <p>The axial term is much larger than the others so that the bars dominate the resistance to stretching. A low axial stiffness let edges visibly change length, which made the strain values unreliable. A very high one preserved the geometry but made the mesh harder to relax and sometimes caused oscillation. The damping ratio balances a similar tradeoff: too much damping made folding extremely slow, and too little left the mesh shaking around its target.</p>
+
+    <h2 id="geometric-accuracy">Geometric accuracy</h2>
+    <p>A model that looks correct is not necessarily correct, so I checked each run numerically. The simulator reports an <b>average vertex error</b>. For each node, it averages the strain magnitudes of the bars that meet there, as in equation (2) on the <a href="strain.html#strain-per-node">Strain</a> page, and then averages that value over every node in the mesh. Paper barely stretches, so an ideal fold would give zero.</p>
+    <table>
+        <thead><tr><th>Defect</th><th>Average vertex error at 60% folded</th></tr></thead>
+        <tbody>
+            <tr><td>4 &times; 4 box pleat</td><td>0.372%</td></tr>
+            <tr><td>2 &times; 4 box pleat</td><td>0.302%</td></tr>
+            <tr><td>Full waterbomb</td><td>0.269%</td></tr>
+            <tr><td>Half waterbomb</td><td>0.219%</td></tr>
+        </tbody>
+    </table>
+    <p>All four values stayed below about 0.4%, which suggests the solver kept the sheet close to the geometry of its crease pattern. This check has a limit. The error is calculated from the same bar lengths as the strain I am measuring, so it cannot separate a solver inaccuracy from strain that the defect genuinely causes. It shows that the model did not distort heavily overall, not that every local value is correct.</p>
+
+    <h2 id="strain-maps">Strain maps</h2>
+    <p>The maps below show each sheet at 60% of its target fold, colored on the same 5% scale. The regular Miura-ori around each defect stays blue, which means it folds with almost no strain. The color is concentrated in and immediately around the defect.</p>
+    <figure class="fig">
+        <div class="fig-grid">
+            <div><img src="assets/results/box-pleat-4x4.jpg" alt="Strain map of the Miura-ori with a 4 by 4 box pleat at 60 percent folded, with its crease pattern."><p class="fig-label">Box pleat, 4 &times; 4</p></div>
+            <div><img src="assets/results/box-pleat-2x4.jpg" alt="Strain map of the Miura-ori with a 2 by 4 box pleat at 60 percent folded, with its crease pattern."><p class="fig-label">Box pleat, 2 &times; 4</p></div>
+            <div><img src="assets/results/waterbomb-full.jpg" alt="Strain map of the Miura-ori with a full waterbomb at 60 percent folded, with its crease pattern."><p class="fig-label">Full waterbomb</p></div>
+            <div><img src="assets/results/waterbomb-half.jpg" alt="Strain map of the Miura-ori with a half waterbomb at 60 percent folded, with its crease pattern."><p class="fig-label">Half waterbomb</p></div>
+        </div>
+        <figcaption>Strain at 60% folded for each defect, with the defect&rsquo;s crease pattern from Oriedita in the lower right (red: mountain, blue: valley, with the violation markers above). The 4 &times; 4 box pleat spreads strain over the widest area; the half waterbomb concentrates it in the fewest panels.</figcaption>
+    </figure>
+    <figure class="fig fig-narrow">
+        <img src="assets/results/violation-key.png" alt="Flat-foldability violation key: grey square, 2 fewer mountain or valley folds; red square, 2 fewer mountain folds; blue square, 2 fewer valley folds; red triangle, 1 fewer mountain fold; blue triangle, 1 fewer valley fold; circle, alternating sum of incident angles not equal to zero.">
+        <figcaption>Oriedita&rsquo;s markers. Squares and triangles mark Maekawa violations by how many mountain or valley creases are missing. Circles mark Kawasaki violations. They mark the vertices on the crease patterns above.</figcaption>
+    </figure>
+    <p>The size of the colored region roughly follows the size of the defect. The strain does not stop exactly at the altered creases, though. In every case, a ring of neighboring Miura cells also strains, which shows that the regular pattern has to accommodate the defect.</p>
+
+    <h2 id="strain-curves">Strain curves</h2>
+    <p>A strain map shows a single moment. To see how each defect behaves through the whole fold, I recorded average engineering strain at every degree from flat to fully folded.</p>
+    <figure class="fig">
+        <img src="assets/results/strain-curves.png" alt="Line chart of average engineering strain in percent against fold angle from 0 to 180 degrees for the four defects, with vertical lines at 120, 125, 135 and 140 degrees marking the physical fold limits.">
+        <figcaption>Average engineering strain against fold angle for the four defects. The vertical black lines mark the approximate maximum fold of each paper model: 120&deg; (4 &times; 4 box pleat), 125&deg; (full waterbomb), 135&deg; (half waterbomb) and 140&deg; (2 &times; 4 box pleat). Values beyond each line are outside the range the paper could reach.</figcaption>
+    </figure>
+    <p>Up to about 20&deg;, the four curves are nearly identical. The defects start to separate as the sheet leaves the plane, and by 60&deg; the 4 &times; 4 box pleat is clearly the highest. The rest of each curve, described below, is what distinguishes the defects from one another.</p>
+    <p><b>4 &times; 4 box pleat.</b> Strain rises steadily throughout the fold and reaches about 0.37% at the 120&deg; limit of the paper model. It is the highest of the four for almost the whole sweep. The defect produced horizontal backward bending. This was the largest defect I tested, and it seems to interfere with the normal Miura folding path over a wider area than the smaller box pleat. The tradeoff is range: it produced the strongest effect but folded the least.</p>
+    <p><b>2 &times; 4 box pleat.</b> Strain also rises steadily, to about 0.35% at the 140&deg; limit, and then drops abruptly at about 147&deg;. That sudden drop is a snap-through: the structure crosses an instability and jumps to a lower-strain configuration. In the simulation, the snap occurs just past the limit I reached by hand. Warping occurred in two directions, horizontal backward bending and vertical upward bending. This defect was not simply a weaker version of the 4 &times; 4 box pleat. Changing its size introduced a different mechanism.</p>
+    <p><b>Full waterbomb.</b> Strain rises to about 0.23% by 85&deg; and then stays almost flat until about 140&deg;, after which it rises again. The defect produced vertical upward bending. A plateau does not mean the defect stopped affecting the sheet. It may mean that the geometry found an easier intermediate deformation path, and that strain began increasing again once that path was used up. The renewed rise begins past the 125&deg; limit of the paper model.</p>
+    <p><b>Half waterbomb.</b> Strain peaks at about 0.22% between 80&deg; and 95&deg; and then decreases, reaching about 0.17% at the 135&deg; limit. Unlike the full waterbomb, it does not stiffen again. The defect produced vertical backward bending. This defect seems to redirect deformation rather than keep resisting it, which could be useful when the goal is controlled strain release instead of maximum stiffness.</p>
+
+    <h2 id="comparing-the-defects">Comparing the defects</h2>
+    <table>
+        <thead><tr><th></th><th>Box pleat 4 &times; 4</th><th>Box pleat 2 &times; 4</th><th>Full waterbomb</th><th>Half waterbomb</th></tr></thead>
+        <tbody>
+            <tr><td>Peak strain within foldable range</td><td>~0.37%</td><td>~0.35%</td><td>~0.23%</td><td>~0.22%</td></tr>
+            <tr><td>Stiffness behavior</td><td>Continuously stiffening</td><td>Stiffening, then snap-through</td><td>Plateau, then restiffening</td><td>Plateau, then strain relief</td></tr>
+            <tr><td>Strain pattern within foldable range</td><td>Monotonic</td><td>Monotonic</td><td>Non-monotonic</td><td>Non-monotonic</td></tr>
+            <tr><td>Warping</td><td>Horizontal, backward</td><td>Horizontal backward and vertical upward</td><td>Vertical, upward</td><td>Vertical, backward</td></tr>
+            <tr><td>Approximate maximum fold (paper model)</td><td>120&deg;</td><td>140&deg;</td><td>125&deg;</td><td>135&deg;</td></tr>
+        </tbody>
+    </table>
+    <p>The 2 &times; 4 box pleat combined relatively high strain, the largest folding range and a snap-through. That combination made it the most interesting candidate for a reconfigurable mechanism. The <a href="limitations.html#physical-paper-models">Limitations</a> page describes how I checked the fold limits and warping with paper models.</p>
+
+    <h2 id="findings">Findings</h2>
+    <p>All four defects changed how the Miura-ori sheet folded, and none of the effects stayed confined to the altered creases. Each defect created a surrounding region with its own strain behavior, and each produced a different signature: steady stiffening, snap-through, a plateau followed by restiffening, or a plateau followed by strain relief.</p>
+    <p>Peak strain alone was not enough to describe a defect. Two defects with nearly the same peak, such as the two waterbombs, behaved differently after their peaks. To describe a defect, I now report the strain magnitude, how the strain progresses, the foldable range, the warping direction and any instability.</p>
+    <p>I started the project expecting that a larger defect would produce the same effect, only stronger. The two box pleats showed otherwise: changing the size of the defect changed the mechanism. I now think of a defect as a designed mechanism rather than a damaged region. The most useful design may not be the one with the highest strain. Depending on the application, the goal could be high stiffness, a large folding range, a predictable snap-through, a particular bending direction or controlled strain relief.</p>
+        </article>
+    </div>
+</div>
+</body>
+</html>

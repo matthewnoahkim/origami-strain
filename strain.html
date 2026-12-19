@@ -23,6 +23,7 @@
             <li><a href="model.html">Model</a></li>
             <li><a href="solver.html">Solver</a></li>
             <li><a href="strain.html" aria-current="page">Strain</a></li>
+            <li><a href="results.html">Results</a></li>
             <li><a href="performance.html">Performance</a></li>
             <li><a href="limitations.html">Limitations</a></li>
         </ul>
@@ -40,6 +41,7 @@
                 <li><a href="#visualization">Visualization</a></li>
                 <li><a href="#examples">Examples</a></li>
                 <li><a href="#collecting-strain-data">Collecting strain data</a></li>
+                <li><a href="#controlled-conditions">Controlled conditions</a></li>
                 </ul>
             </nav>
         </aside>
@@ -95,6 +97,17 @@
         <li><b>Export</b> saves the angle and engineering strain columns as a CSV file.</li>
     </ul>
     <p>The recording follows a continuous fold. At a slower folding speed, the mesh has more time to relax between measurements. To compare crease patterns, I keep the folding speed and damping ratio fixed. To assess whether a peak depends on the folding rate, I would repeat the same run at a lower speed and compare the height and location of the peak.</p>
+
+    <h2 id="controlled-conditions">Controlled conditions</h2>
+    <p>I inserted every defect into the same base tessellation, a Miura-ori built on a 32 &times; 32 grid with 256 cells. Between runs, I held the following constant:</p>
+    <ul>
+        <li>sheet dimensions</li>
+        <li>target fold percentage</li>
+        <li>material assumptions</li>
+        <li>stiffness, damping and folding-speed settings</li>
+        <li>the <em>Max strain %</em> limit on the color map</li>
+    </ul>
+    <p>I also kept the size of each defect tied to the underlying grid so the cases could be compared fairly. If any of these settings changed between runs, a difference in the strain curves could come from the setup rather than from the defect. The stiffness values are not calibrated to paper, as the <a href="model.html#axial-constraints">Model</a> page notes, but using the same values for every pattern keeps the runs comparable with one another.</p>
         </article>
     </div>
 </div>

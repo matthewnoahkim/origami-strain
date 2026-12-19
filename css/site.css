@@ -223,9 +223,7 @@ a:hover {
 
 .md-content h2 {
     margin: 1.6em 0 0.64em;
-    padding-bottom: 0.15em;
     color: var(--moss-dark);
-    border-bottom: 0.1rem solid var(--moss);
     font-size: 1.5625em;
     font-weight: 300;
     line-height: 1.4;
@@ -429,6 +427,30 @@ a.card .caption {
     max-width: 34rem;
 }
 
+.fig img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0 auto;
+}
+
+.fig-narrow img {
+    max-width: 34rem;
+}
+
+.fig-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.2rem;
+}
+
+.fig-label {
+    margin: 0.3rem 0 0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-align: center;
+}
+
 .fig figcaption {
     margin-top: 0.6rem;
     font-size: 0.7rem;
@@ -480,7 +502,8 @@ a.card .caption {
     .md-content {
         margin-left: 0;
     }
-    .grid {
+    .grid,
+    .fig-grid {
         grid-template-columns: 1fr;
     }
     .md-content h1.landing {
