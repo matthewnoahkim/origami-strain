@@ -25,6 +25,16 @@ $(function() {
         }
     }
 
+    if (!webglAvailable()) {
+        $("#threeContainer").html(
+            '<div style="max-width:420px;margin:80px auto;padding:20px;text-align:center;line-height:1.5;">' +
+            '<b>WebGL is unavailable in this browser.</b><br>' +
+            'The simulator needs WebGL for both rendering and solving. Turn on hardware acceleration ' +
+            '(or WebGL) in your browser settings, then reload the page.</div>');
+        console.error("Simulator not started: WebGL context could not be created.");
+        return;
+    }
+
     globals = initGlobals();
     globals.threeView = initThreeView(globals);
     requestAnimationFrame(function () {
@@ -50,3 +60,13 @@ $(function() {
         $(".demo[data-url='"+model+"']").click();
     }
 });
+
+function webglAvailable() {
+    try {
+        var canvas = document.createElement("canvas");
+        return !!(window.WebGLRenderingContext &&
+            (canvas.getContext("webgl") || canvas.getContext("experimental-webgl")));
+    } catch (e) {
+        return false;
+    }
+}
