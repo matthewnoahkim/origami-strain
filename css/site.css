@@ -203,6 +203,11 @@ a:hover {
     padding-top: 0.4rem;
 }
 
+/* Tighter line spacing (Overview page) */
+.md-content--compact {
+    line-height: 1.5;
+}
+
 /* ---------- Typography ---------- */
 .md-content h1 {
     margin: 0 0 1.25em;

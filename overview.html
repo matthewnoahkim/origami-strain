@@ -36,8 +36,8 @@
             <nav class="md-toc">
                 <a class="md-toc__title" href="#">Overview</a>
                 <ul>
-                <li><a href="#motivation">Motivation</a></li>
                 <li><a href="#contributions">Contributions</a></li>
+                <li><a href="#motivation">Motivation</a></li>
                 <li><a href="#research-question">Research question</a></li>
                 <li><a href="#related-research">Related research</a></li>
                 <li><a href="#the-miura-ori">The Miura-ori</a></li>
@@ -48,9 +48,12 @@
                 </ul>
             </nav>
         </aside>
-        <article class="md-content">
+        <article class="md-content md-content--compact">
 <h1>Overview</h1>
     <p class="lead">I built an origami strain simulator to record how strain changes as a crease pattern folds. The simulator displays the distribution of strain across the sheet. I added a panel that records average strain at one-degree intervals so I could compare different patterns over the same range of fold angles.</p>
+
+    <h2 id="contributions">Contributions</h2>
+    <p>I would like to thank Sevan Vlieghe of Stanford&rsquo;s Reconfigurable &amp; Active Structures (ReAct) Lab for introducing me to finite element analysis (FEA) and giving feedback to me throughout this research. My simulator took inspiration from Amanda Ghassaei&rsquo;s open-source Origami Simulator, which provided insights on the bar-and-hinge model. I also used the FOLD file format, developed by Erik Demaine, Jason Ku, and Robert Lang, to represent and exchange crease-pattern geometry. Silverberg et al.&rsquo;s research on programmable stiffness inspired my investigation of localized defects, while the work of Schenk and Guest informed my understanding of Miura-ori mechanics. Building on these contributions, I developed the strain-recording and visualization tools to quantify and compare how different crease patterns deform throughout the folding process.</p>
 
     <h2 id="motivation">Motivation</h2>
     <p>In my Advanced Scientific Investigations class, I studied how changing a small region of a Miura-ori pattern affected the stiffness of the folded sheet. One of the changes I tried was reversing a fold. I could see how the reversal changed the shape of the surrounding panels, but I also wanted to know how far its effects extended across the sheet.</p>
@@ -73,9 +76,6 @@
 <text x="869.0" y="74" text-anchor="middle" class="t-s">+ strain map</text></g><line x1="173" y1="59" x2="191" y2="59" stroke="#1d2114" stroke-width="1.5" marker-end="url(#ah)"/><line x1="369" y1="59" x2="387" y2="59" stroke="#1d2114" stroke-width="1.5" marker-end="url(#ah)"/><line x1="565" y1="59" x2="583" y2="59" stroke="#1d2114" stroke-width="1.5" marker-end="url(#ah)"/><line x1="761" y1="59" x2="779" y2="59" stroke="#1d2114" stroke-width="1.5" marker-end="url(#ah)"/><path d="M 673.0 98 C 673.0 130, 477.0 130, 477.0 100" fill="none" stroke="#4a5d23" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ahm)"/><text x="575.0" y="136" text-anchor="middle" class="t-s" fill="#4a5d23">repeat every time step</text></svg>
 <figcaption>From crease pattern to folded shape. The constraint forces and the explicit update repeat every time step until the model settles.</figcaption>
 </figure>
-
-    <h2 id="contributions">Contributions</h2>
-    <p>I would like to thank Sevan Vlieghe of Stanford&rsquo;s Reconfigurable &amp; Active Structures (ReAct) Lab for introducing me to finite element analysis (FEA) and giving feedback to me throughout this research. My simulator took inspiration from Amanda Ghassaei&rsquo;s open-source Origami Simulator, which provided insights on the bar-and-hinge model. I also used the FOLD file format, developed by Erik Demaine, Jason Ku, and Robert Lang, to represent and exchange crease-pattern geometry. Silverberg et al.&rsquo;s research on programmable stiffness inspired my investigation of localized defects, while the work of Schenk and Guest informed my understanding of Miura-ori mechanics. Building on these contributions, I developed the strain-recording and visualization tools to quantify and compare how different crease patterns deform throughout the folding process.</p>
 
     <h2 id="research-question">Research question</h2>
     <p>I started with the Miura-ori because it folds into a compact stack but remains structurally rigid when partly folded. My question was whether modifying only a small region of the pattern could change how the entire sheet folds. I wanted the modified region to act as a programmable stiff region. I also did not want to change the material, so the only variable I allowed myself was the crease geometry.</p>
